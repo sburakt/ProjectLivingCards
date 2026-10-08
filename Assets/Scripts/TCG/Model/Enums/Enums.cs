@@ -27,6 +27,18 @@
         AttackSide,
         NoBattle
     }    
+    
+    public enum InputRequestType
+    {
+        SelectMove,
+        GameOver
+    }
+    
+    public enum StatType
+    {
+        Attack,
+        Health
+    }
 }
 
 

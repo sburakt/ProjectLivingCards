@@ -13,14 +13,14 @@ namespace TCG.View.Events
         
         public BattleType BattleType { get; private set; }
         
-        public AttackSideEvent AttackSideEvent  { get; private set; }
+        public AttackedSideEvent AttackSideEvent  { get; private set; }
         
-        public DamageSideEvent DamageSideEvent { get; private set; }
+        public DamagedSideEvent DamageSideEvent { get; private set; }
         
-        public AttackCardEvent AttackCardEvent { get; private set; }
+        public AttackedCardEvent AttackCardEvent { get; private set; }
         
-        public DamageCardEvent DamageCardEvent { get; private set; }
-        public DestroyEvent DestroyEvent { get; private set; }
+        public DamagedCardEvent DamageCardEvent { get; private set; }
+        public DestroyedEvent DestroyEvent { get; private set; }
         
 
         public StandardLaneBattleEvent(List<EventSnapshot> group)
@@ -36,29 +36,29 @@ namespace TCG.View.Events
             {
                 if (eventSs.MatchEvent is AttackedSideEvent attackedSideEvent)
                 {
-                    int attackingCardId = attackedSideEvent.AttackerId;
-                    AttackSideEvent = new AttackSideEvent(AttackerSideIndex, attackingCardId, AttackedSideIndex);
+                    int attackingCardId = attackedSideEvent.AttackerCardId;
+                    AttackSideEvent = attackedSideEvent;
                 }
                 if (eventSs.MatchEvent is DamagedSideEvent damagedSideEvent)
                 {
                     int damageAmount = damagedSideEvent.DamageAmount;
-                    DamageSideEvent = new DamageSideEvent(AttackedSideIndex, damageAmount);
+                    DamageSideEvent = damagedSideEvent;
                 }
                 if (eventSs.MatchEvent is AttackedCardEvent attackedCardEvent)
                 {
-                    int attackingCardId = attackedCardEvent.AttackerId;   
-                    int attackedCardId  = attackedCardEvent.DefenderId;
-                    AttackCardEvent = new AttackCardEvent(AttackerSideIndex, attackingCardId, AttackedSideIndex, attackedCardId);
+                    int attackingCardId = attackedCardEvent.AttackerCardId;   
+                    int attackedCardId  = attackedCardEvent.DefenderCardId;
+                    AttackCardEvent = attackedCardEvent;
                 }
                 if (eventSs.MatchEvent is DamagedCardEvent damagedCardEvent)
                 {
                     int damageAmount = damagedCardEvent.DamageAmount;
-                    DamageCardEvent = new DamageCardEvent(AttackCardEvent.DefenderCardId, damageAmount);
+                    DamageCardEvent = damagedCardEvent;
                 }
 
                 if (eventSs.MatchEvent is DestroyedEvent destroyedEvent)
                 {
-                    DestroyEvent = new DestroyEvent(destroyedEvent);
+                    DestroyEvent = destroyedEvent;
                 }
             }
             

@@ -1,12 +1,12 @@
 ﻿using System;
 using System.Collections;
 using DG.Tweening;
-using TCG.View.Events;
+using TCG.Model.Events;
 using UnityEngine;
 
 namespace TCG.View.Animations.BattleAnimations
 {
-    public class AttackSideAnimation : MonoBehaviour, IAnimation<AttackSideEvent>
+    public class AttackSideAnimation : MonoBehaviour, IAnimation<AttackedSideEvent>
     {
         [Header("Animation")]
         [SerializeField] private float attackDuration = 0.2f;
@@ -16,23 +16,23 @@ namespace TCG.View.Animations.BattleAnimations
         [SerializeField] private CardViewRegistry cardViewRegistry;
         [SerializeField] private Transform[] sideTargets;
 
-        public void Play(AttackSideEvent damageSideEvent, Action onComplete)
+        public void Play(AttackedSideEvent damagedCardEvent, Action onComplete)
         {
-            Play(damageSideEvent, null, onComplete);
+            Play(damagedCardEvent, null, onComplete);
         }
 
-        public void Play(AttackSideEvent damageSideEvent, Action onImpact, Action onComplete)
+        public void Play(AttackedSideEvent damagedCardEvent, Action onImpact, Action onComplete)
         {
-            StartCoroutine(PlayAttack(damageSideEvent, onImpact, onComplete));
+            StartCoroutine(PlayAttack(damagedCardEvent, onImpact, onComplete));
         }
 
-        private IEnumerator PlayAttack(AttackSideEvent attackSideEvent, Action onImpact, Action onComplete)
+        private IEnumerator PlayAttack(AttackedSideEvent attackedSideEvent, Action onImpact, Action onComplete)
         {
             CardView attacker =
-                cardViewRegistry.GetCard(attackSideEvent.AttackerCardId);
+                cardViewRegistry.GetCard(attackedSideEvent.AttackerCardId);
 
             Transform target =
-                sideTargets[attackSideEvent.DefenderSideIndex];
+                sideTargets[attackedSideEvent.DefenderSideIndex];
 
             Vector3 originalPosition = attacker.transform.position;
 

@@ -1,6 +1,6 @@
-﻿using TCG.Model.Cards;
-using TCG.Model.Events;
+﻿using TCG.Model.Events;
 using TCG.Model.Core;
+using TCG.Model.Enums;
 
 namespace TCG.Model.Effects
 {
@@ -20,7 +20,8 @@ namespace TCG.Model.Effects
     
     public interface IStatModifier
     {
-        int ModifyStat(Match match, RuntimeCard.StatType statType, int currentValue);
+        public int TargetInstanceId { get; }
+        int ModifyStat(Match match, StatType statType, int currentValue);
     }
 
     public interface ICheckEveryTurn

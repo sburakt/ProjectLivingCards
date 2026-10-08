@@ -1,12 +1,12 @@
 ﻿using System;
 using System.Collections;
 using DG.Tweening;
-using TCG.View.Events;
+using TCG.Model.Events;
 using UnityEngine;
 
 namespace TCG.View.Animations
 {
-    public class PushMoveAnimation: MonoBehaviour, IAnimation<PushMoveEvent>
+    public class PushMoveAnimation: MonoBehaviour, IAnimation<MovedEvent>
     {
         [Header("Push Animation")]
         [SerializeField] private float pushDuration = 0.3f;
@@ -15,21 +15,21 @@ namespace TCG.View.Animations
         [SerializeField] private CardViewRegistry cardViewRegistry;
         [SerializeField] private BoardView boardManager;
 
-        public void Play(PushMoveEvent damageSideEvent, Action onComplete)
+        public void Play(MovedEvent movedEvent, Action onComplete)
         {
-            StartCoroutine(PlayPushMove(damageSideEvent, onComplete));
+            StartCoroutine(PlayPushMove(movedEvent, onComplete));
         }
 
-        private IEnumerator PlayPushMove(PushMoveEvent pushMoveEvent, Action onComplete)
+        private IEnumerator PlayPushMove(MovedEvent movedEvent, Action onComplete)
         {
             CardView cardView =
-                cardViewRegistry.GetCard(pushMoveEvent.MovedCardId);
+                cardViewRegistry.GetCard(movedEvent.MovedCardId);
 
             FieldDisplay field =
-                boardManager.sideViews[pushMoveEvent.NewPosition.SideIndex].fieldDisplay;
+                boardManager.sideViews[movedEvent.NewPosition.SideIndex].fieldDisplay;
 
             CellView targetCell =
-                field.GetCell(pushMoveEvent.NewPosition);
+                field.GetCell(movedEvent.NewPosition);
 
             targetCell.AddCard(cardView);
 

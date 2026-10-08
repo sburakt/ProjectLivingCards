@@ -7,6 +7,7 @@ using TCG.Model.Phases;
 using TCG.Model.Actions;
 
 using System.Linq;
+using TCG.Model.Enums;
 using UnityEngine;
 
 namespace TCG.Model.Core
@@ -17,6 +18,7 @@ namespace TCG.Model.Core
         private int _nextInstanceID = 1;
         private int _nextGroupID = 1;
         public const int UNASSIGNED_GROUP_ID = 0;
+        public const int MATCH_END_GROUP_ID = -1;
         private bool _matchOver = false;
         private readonly Player[] _players = new Player[2];
 
@@ -41,6 +43,7 @@ namespace TCG.Model.Core
         private readonly Queue<MatchEvent> _eventQueue = new Queue<MatchEvent>();
         private readonly Queue<MatchEvent> _reactQueue = new Queue<MatchEvent>();
         public readonly Queue<MatchEvent> VisibleEventQueue = new Queue<MatchEvent>();
+        private readonly List<MatchEndedEvent> _matchEndedEvents = new List<MatchEndedEvent>();
 
         public void PushAction(MatchAction action)
         {
@@ -143,6 +146,16 @@ namespace TCG.Model.Core
             {
                 ReactEvents();
                 RemoveTerminatedEffects();
+                ProcessEvents();
+                return;
+            }
+            if (_matchOver)
+            {
+                _pendingInputRequest = new InputRequest { Type = InputRequestType.GameOver };
+                foreach (var matchEndedEvent in _matchEndedEvents)
+                {
+                    VisibleEventQueue.Enqueue(matchEndedEvent);
+                }
                 return;
             }
             _currentPhase.Execute(this);
@@ -247,6 +260,13 @@ namespace TCG.Model.Core
             if (number != UNASSIGNED_GROUP_ID)
                 return number;
             return _nextGroupID++;
+        }
+        
+        public void EndMatch(MatchEndedEvent matchEndedEvent)
+        {
+            if (_matchOver) return;
+            _matchEndedEvents.Add(matchEndedEvent);
+            _matchOver = true;
         }
 
         public RuntimeCard FindRuntimeCardById(int targetId, int expectedSideHint = 0)

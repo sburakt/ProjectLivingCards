@@ -1,15 +1,15 @@
 ﻿using System;
-using TCG.View.Events;
+using TCG.Model.Events;
 using UnityEngine;
 
 namespace TCG.View.Animations.DestroyAnimations
 {
-    public class StandardDestroyAnimation: MonoBehaviour, IAnimation<DestroyEvent>
+    public class StandardDestroyAnimation: MonoBehaviour, IAnimation<DestroyedEvent>
     {
         [SerializeField] private CardViewRegistry cardViewRegistry;
-        public void Play(DestroyEvent destroyEvent, Action onComplete)
+        public void Play(DestroyedEvent destroyedEvent, Action onComplete)
         {
-            CardView card = cardViewRegistry.GetCard(destroyEvent.DestroyedCardId);
+            CardView card = cardViewRegistry.GetCard(destroyedEvent.DestroyedCardId);
 
             card.gameObject.SetActive(false);
 

@@ -1,13 +1,16 @@
 ﻿using System.Collections.Generic;
+using TCG.Model.Enums;
 
-namespace TCG.Model.Core //idk if view should also use inputs or not
+namespace TCG.Model.Core
 {
     public class InputRequest
     {
-        // type might be need to make it easy for view to visualize the legal moves in the ui
+        public InputRequestType Type;
         public string DisplayMessage;
         public List<PlayerMove> LegalMoves;
     }
+    
+    
 
     public class PlayerInput
     {

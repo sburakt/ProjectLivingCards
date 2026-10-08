@@ -7,7 +7,7 @@ using UnityEngine.Serialization;
 
 namespace TCG.View.Animations
 {
-    public class DrawAnimation : MonoBehaviour, IAnimation<DrawEvent>
+    public class DrawAnimation : MonoBehaviour
     {
         [FormerlySerializedAs("DrawDuration")]
         [Header("Draw Animation")] 
@@ -19,9 +19,9 @@ namespace TCG.View.Animations
         [SerializeField] private CardViewRegistry cardViewRegistry;
         [SerializeField] private BoardView boardManager;
         
-        public void Play(DrawEvent damageSideEvent, Action onComplete)
+        public void Play(DrawEvent damagedCardEvent, Action onComplete)
         {
-            StartCoroutine(PlayDraw(damageSideEvent, onComplete));
+            StartCoroutine(PlayDraw(damagedCardEvent, onComplete));
         }
 
         private IEnumerator PlayDraw(DrawEvent drawEvent, Action onComplete)

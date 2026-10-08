@@ -44,11 +44,6 @@ namespace TCG.View
             viewEventHandler.EnqueueEvent(ve);
         }
 
-        public void DisplayGameDisplay(BoardSnapshot boardSnapshot)
-        {
-            //gameDisplay.Display(boardSnapshot);
-            //gameDisplayData.LegalMoves
-        }
 
         public void ShowOutput(string output)
         {

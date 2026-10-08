@@ -12,25 +12,25 @@ namespace TCG.Model.Events
     
     public class AttackedCardEvent :MatchEvent
     {
-        public int AttackerId { get; private set; }
-        public int DefenderId { get; private set; }
+        public int AttackerCardId { get; private set; }
+        public int DefenderCardId { get; private set; }
 
-        public AttackedCardEvent(int attackerId, int defenderId, int groupId)
+        public AttackedCardEvent(int attackerCardId, int defenderCardId, int groupId)
         {
-            AttackerId = attackerId;
-            DefenderId = defenderId;
+            AttackerCardId = attackerCardId;
+            DefenderCardId = defenderCardId;
             GroupId = groupId;
         }   
     }
 
     public class AttackedSideEvent :MatchEvent
     {
-        public int AttackerId { get; private set; }
+        public int AttackerCardId { get; private set; }
         public int DefenderSideIndex { get; private set; }
 
-        public AttackedSideEvent(int attackerId, int defenderSideIndex, int groupId)
+        public AttackedSideEvent(int attackerCardId, int defenderSideIndex, int groupId)
         {
-            AttackerId = attackerId;
+            AttackerCardId = attackerCardId;
             DefenderSideIndex = defenderSideIndex;
             GroupId = groupId;
         }
@@ -56,15 +56,15 @@ namespace TCG.Model.Events
     public class DamagedCardEvent :MatchEvent
     {
         public int AttackerId { get; private set; }
-        public int DefenderId { get; private set; }
+        public int DamagedCardId { get; private set; }
         public int DamageAmount { get; private set; }
         
         public DamageType DamageType { get; private set; }
 
-        public DamagedCardEvent(int attackerId, int defenderId, int damageAmount, DamageType damageType, int groupId)
+        public DamagedCardEvent(int attackerId, int damagedCardId, int damageAmount, DamageType damageType, int groupId)
         {
             AttackerId = attackerId;
-            DefenderId = defenderId;
+            DamagedCardId = damagedCardId;
             DamageAmount = damageAmount;
             DamageType = damageType;
             GroupId = groupId;
@@ -74,14 +74,14 @@ namespace TCG.Model.Events
     public class DestroyedEvent : MatchEvent
     {
         public int DestroyerId { get; private set; }
-        public int DestroyedId { get; private set; }
+        public int DestroyedCardId { get; private set; }
         
         public DestroyCause DestroyCause { get; private set; }
 
-        public DestroyedEvent(int destroyerId, int destroyedId, DestroyCause destroyCause, int groupId)
+        public DestroyedEvent(int destroyerId, int destroyedCardId, DestroyCause destroyCause, int groupId)
         {
             DestroyerId = destroyerId;
-            DestroyedId = destroyedId;
+            DestroyedCardId = destroyedCardId;
             DestroyCause = destroyCause;
             GroupId = groupId;
         }
@@ -204,6 +204,49 @@ namespace TCG.Model.Events
             LaneIndex = laneIndex;
             AttackerSideIndex = attackerSideIndex;
             BattleType = battleType;
+            GroupId = groupId;
+        }
+    }
+
+    public class MatchEndedEvent : MatchEvent
+    {
+        public int  WinnerSideIndex;
+        public bool IsTie;
+
+        public MatchEndedEvent(int winnerSideIndex, int groupId, bool isTie = false)
+        {
+            WinnerSideIndex = winnerSideIndex;
+            IsTie = isTie;
+            GroupId = groupId;
+        }
+    }
+
+    public class EffectTriggeredEvent : MatchEvent
+    {
+        public int CardId { get; private set; }
+        public int EffectId { get; private set; }
+        
+        public EffectTriggeredEvent(int cardId, int effectId, int groupId)
+        {
+            CardId = cardId;
+            EffectId = effectId;
+            GroupId = groupId;
+        }
+    }
+
+    public class StatChangedEvent : MatchEvent
+    {
+        public int CardId;
+        public StatType StatType;
+        public int OldValue;
+        public int NewValue;
+
+        public StatChangedEvent(int cardId, StatType statType, int oldValue, int newValue, int groupId)
+        {
+            CardId = cardId;
+            StatType = statType;
+            OldValue = oldValue;
+            NewValue = newValue;
             GroupId = groupId;
         }
     }

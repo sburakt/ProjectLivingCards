@@ -1,11 +1,13 @@
 ﻿using TCG.Model.Cards;
 using TCG.Model.Core;
 using TCG.Model.Events;
+using TCG.Model.Enums;
 
 namespace TCG.Model.Effects
 {
     public class ScavengerEffect  : Effect, IReactiveEffect, IBuff, IStatModifier
     {
+        public int EffectId { get; set; }
         public int? Stack { get; private set; } 
         public int BuffId { get; }
         public int SourceInstanceId { get; }
@@ -13,6 +15,7 @@ namespace TCG.Model.Effects
 
         public ScavengerEffect(int ownerInstanceId) : base(ownerInstanceId)
         {
+            EffectId = 1; //hard coded
             BuffId = 1; // hard coded
             Stack = 0;
             SourceInstanceId = ownerInstanceId;
@@ -27,14 +30,20 @@ namespace TCG.Model.Effects
                 RuntimeCard card = match.FindRuntimeCardById(OwnerInstanceId);
                 if (card == null || card.State != RuntimeCard.CardState.OnBoard)
                     return; // fizzle safely
-                // todo add event effect triggered both for gameplay and ui
+                int oldAttack = card.CalculateStat(match, StatType.Attack);
                 Stack++;
+                int newAttack = card.CalculateStat(match, StatType.Attack);
+                int groupId = match.ResolveGroupId(Match.UNASSIGNED_GROUP_ID);
+                match.EnqueueEvent(new EffectTriggeredEvent(OwnerInstanceId, EffectId, groupId));
+                match.EnqueueEvent(new StatChangedEvent(OwnerInstanceId, StatType.Attack, oldAttack, newAttack, groupId));
             }
         }
+        
+        
 
-        public int ModifyStat(Match match, RuntimeCard.StatType statType, int currentValue)
+        public int ModifyStat(Match match, StatType statType, int currentValue)
         {
-            if (statType == RuntimeCard.StatType.Attack)
+            if (statType == StatType.Attack)
             {
                 return currentValue + (1 * Stack ?? 0);
             }

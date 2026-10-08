@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -17,11 +16,11 @@ namespace TCG.View
         {
             set
             {
-                if (value > 0)
+                if(value >= 0)
                     _lifePoint = value;
-                else
+                else 
                     _lifePoint = 0;
-                lifePoint.text = value.ToString();
+                lifePoint.text = _lifePoint.ToString();
             }
             get { return _lifePoint; }
         }

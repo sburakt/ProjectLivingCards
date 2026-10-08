@@ -2,11 +2,11 @@
 using TMPro;
 using UnityEngine;
 using DG.Tweening;
-using TCG.View.Events;
+using TCG.Model.Events;
 
 namespace TCG.View.Animations.BattleAnimations
 {
-    public class DamageSideAnimation : MonoBehaviour, IAnimation<DamageSideEvent>
+    public class DamageSideAnimation : MonoBehaviour, IAnimation<DamagedSideEvent>
     {
         [SerializeField] private BoardView boardView;
         [SerializeField] private Transform[] sideTransforms;
@@ -15,13 +15,13 @@ namespace TCG.View.Animations.BattleAnimations
         [SerializeField] private float duration = 0.6f;
         [SerializeField] private float moveDistance = 0.5f;
 
-        public void Play(DamageSideEvent damageSideEvent, Action onComplete)
+        public void Play(DamagedSideEvent damagedSideEvent, Action onComplete)
         {
-            Transform sideTransform = sideTransforms[damageSideEvent.DamageSideIndex];
+            Transform sideTransform = sideTransforms[damagedSideEvent.DamagedSideIndex];
 
             TMP_Text damageText = Instantiate(damageTextPrefab, sideTransform);
 
-            damageText.text = $"-{damageSideEvent.Amount}";
+            damageText.text = $"-{damagedSideEvent.DamageAmount}";
 
             Transform textTransform = damageText.transform;
 
@@ -31,7 +31,7 @@ namespace TCG.View.Animations.BattleAnimations
 
             textTransform.localScale = Vector3.zero;
 
-            boardView.sideViews[damageSideEvent.DamageSideIndex].DecreaseLP(damageSideEvent.Amount);
+            boardView.sideViews[damagedSideEvent.DamagedSideIndex].DecreaseLP(damagedSideEvent.DamageAmount);
 
             Sequence sequence = DOTween.Sequence();
 

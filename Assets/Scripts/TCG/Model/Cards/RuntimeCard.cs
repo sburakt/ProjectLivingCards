@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using TCG.Model.Core;
 using TCG.Model.Effects;
+using TCG.Model.Enums;
 
 namespace TCG.Model.Cards
 {
@@ -18,11 +19,6 @@ namespace TCG.Model.Cards
             Exiled
         }
         
-        public enum StatType
-        {
-            Attack,
-            Health
-        }
 
         public CardState State { get; private set; }
         public List<Effect> CardEffects { get; private set; }
@@ -32,7 +28,6 @@ namespace TCG.Model.Cards
     
         // stats
         public int BaseAttack { get; private set; }
-        public int BaseDefense { get; private set; }
         public int BaseHealth { get; private set; }
         
         public int GetBaseStat(StatType type)
@@ -50,7 +45,7 @@ namespace TCG.Model.Cards
             int stat = GetBaseStat(type);
             foreach (Effect effect in match.EffectList)
             {
-                if (effect is IStatModifier statModifier)
+                if (effect is IStatModifier statModifier && statModifier.TargetInstanceId == InstanceId)
                 {
                     stat = statModifier.ModifyStat(match, type, stat);
                 }
@@ -71,7 +66,6 @@ namespace TCG.Model.Cards
             this.Controller = controller;
             this.State = state;
             BaseAttack = StaticCard.BaseAttack;
-            BaseDefense = StaticCard.BaseDefense;
             BaseHealth = StaticCard.BaseHealth;
             CurrentAttack = BaseAttack;
             CurrentHealth = BaseHealth;        

@@ -1,4 +1,5 @@
-﻿using TMPro;
+﻿using TCG.Model.Enums;
+using TMPro;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -9,10 +10,9 @@ namespace TCG.View
         [FormerlySerializedAs("cardDisplayPrefab")] [SerializeField] private CardView cardViewPrefab;
         [SerializeField] private TextMeshPro cardName;
         [SerializeField] private TextMeshPro cardId;
-        [SerializeField] private TextMeshPro buffs;
         [SerializeField] private TextMeshPro attack;
         [SerializeField] private TextMeshPro health;
-        [SerializeField] private TextMeshPro baseHealth;
+       // [SerializeField] private TextMeshPro baseHealth;
         
         public CardSnapshot CardSnapshot;
         public ICardViewContainer CurrentViewContainer;
@@ -33,10 +33,32 @@ namespace TCG.View
             CardSnapshot = data;
             cardName.text = data.CardName;
             cardId.text =  data.InstanceId.ToString();
-            //buffs.text = data.Buffs.Count.ToString();
             attack.text = data.Attack.ToString();
             health.text = data.CurrentHealth.ToString();
-            baseHealth.text = data.BaseHealth.ToString();
+           // baseHealth.text = data.BaseHealth.ToString();
+        }
+
+        public void ChangeStat(StatType type, int newValue)
+        {
+            switch (type)
+            {
+                case StatType.Attack:
+                    CardSnapshot.Attack = newValue;
+                    attack.text = newValue.ToString();
+                    break;
+                case StatType.Health:
+                    CardSnapshot.CurrentHealth = newValue;
+                    health.text = newValue.ToString();
+                    break;
+            }
+        }
+
+        public void DecreaseHealth(int amount)
+        {
+            CardSnapshot.CurrentHealth -= amount;
+            if (CardSnapshot.CurrentHealth < 0)
+                CardSnapshot.CurrentHealth = 0;
+            health.text = CardSnapshot.CurrentHealth.ToString();
         }
     }
 }

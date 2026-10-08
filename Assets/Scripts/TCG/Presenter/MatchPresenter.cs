@@ -2,9 +2,11 @@ using System;
 using System.Collections.Generic;
 using TCG.Model.Cards;
 using TCG.Model.Core;
+using TCG.Model.Enums;
 using TCG.Model.Events;
 using TCG.View;
 using TCG.View.Events;
+using UnityEngine;
 
 namespace TCG.Presenter
 {
@@ -54,21 +56,24 @@ namespace TCG.Presenter
                 ViewEvent ve = CreateViewEvent(group);
                 _view.EnqueueNewEvent(ve);
             }
-            _view.ShowOutput(inputRequest.DisplayMessage); 
-            _view.ShowMoves(inputRequest.LegalMoves);
+            _view.ShowOutput(inputRequest.DisplayMessage);
+            if (inputRequest.Type != InputRequestType.GameOver)
+            {
+                _view.ShowMoves(inputRequest.LegalMoves);
+            }
             _view.ShowState(_match.GetStringState());
-            _view.DisplayGameDisplay(new BoardSnapshot(_match));
         }
 
         private ViewEvent CreateViewEvent(List<EventSnapshot> group)
         {
             MatchEvent primaryEvent = group[0].MatchEvent;
-
             return primaryEvent switch
             {
                 DrawnEvent => new DrawEvent(group),
                 NormalSummonedEvent => new NormalSummonEvent(group),
                 StandardLaneBattledEvent => new StandardLaneBattleEvent(group),
+                MatchEndedEvent => new MatchEndEvent(group),
+                EffectTriggeredEvent => new EffectActivateEvent(group),
                 _ => throw new NotImplementedException($"No ViewEvent mapping for {primaryEvent.GetType().Name}")
             };
         }
@@ -86,10 +91,8 @@ namespace TCG.Presenter
                     currentGroupId = snapshot.MatchEvent.GroupId;
                     groups.Add(new List<EventSnapshot>());
                 }
-
                 groups[^1].Add(snapshot);
             }
-
             return groups;
         }
         

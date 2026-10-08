@@ -8,7 +8,7 @@ using TCG.View.Events;
 
 namespace TCG.View.Animations.BattleAnimations
 {
-    public class StandardLaneBattleAnimation: MonoBehaviour, IAnimation<StandardLaneBattleEvent>
+    public class StandardLaneBattleAnimation: MonoBehaviour
     {
         [Header("Battle Animation")] 
         [SerializeField] public float summonDuration = 0.5f;
@@ -23,9 +23,9 @@ namespace TCG.View.Animations.BattleAnimations
         [SerializeField] private DamageCardAnimation damageCardAnimation;
         [SerializeField] private DamageSideAnimation damageSideAnimation;
 
-        public void Play(StandardLaneBattleEvent damageSideEvent, Action onComplete)
+        public void Play(StandardLaneBattleEvent damagedCardEvent, Action onComplete)
         {
-            StartCoroutine(PlayStandardLaneBattleAnimation(damageSideEvent, onComplete));
+            StartCoroutine(PlayStandardLaneBattleAnimation(damagedCardEvent, onComplete));
         }
 
         private IEnumerator PlayStandardLaneBattleAnimation(StandardLaneBattleEvent battleEvent, Action onComplete)

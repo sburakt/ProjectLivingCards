@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using TCG.View.Events;
 using TCG.View.Animations;
 using TCG.View.Animations.BattleAnimations;
@@ -11,8 +12,16 @@ namespace TCG.View.Events
         public DrawAnimation drawAnimation;
         public NormalSummonAnimation normalSummonAnimation;
         public StandardLaneBattleAnimation standardLaneBattleAnimation;
+        public SequentialAnimator sequentialAnimator;
+        public MatchEndAnimation matchEndAnimation;
+        private SequentialAnimationPlayer sequentialAnimationPlayer;
         private bool _processing = false;
         private readonly Queue<ViewEvent> _viewEvents = new Queue<ViewEvent>();
+
+        private void Start()
+        {
+            sequentialAnimationPlayer = new SequentialAnimationPlayer(sequentialAnimator);
+        }
 
         public void EnqueueEvent(ViewEvent viewEvent)
         {
@@ -35,9 +44,16 @@ namespace TCG.View.Events
                 case StandardLaneBattleEvent standardLaneBattleEvent:
                     standardLaneBattleAnimation.Play(standardLaneBattleEvent, OnAnimationComplete);
                     break;
+                case EffectActivateEvent effectTriggerEvent:
+                    StartCoroutine(sequentialAnimationPlayer.PlaySequence(effectTriggerEvent, OnAnimationComplete));
+                    break;
+                case MatchEndEvent matchEndEvent:
+                    matchEndAnimation.Play(matchEndEvent);
+                    OnAnimationComplete();
+                    break;
             }
         }
-
+        
         private void OnAnimationComplete()
         {            
             if (_viewEvents.Count > 0)

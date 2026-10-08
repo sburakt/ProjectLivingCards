@@ -1,12 +1,12 @@
 ﻿using System;
 using System.Collections;
 using DG.Tweening;
-using TCG.View.Events;
+using TCG.Model.Events;
 using UnityEngine;
 
 namespace TCG.View.Animations
 {
-    public class FallIntoAbyssAnimation : MonoBehaviour, IAnimation<DestroyEvent>
+    public class FallIntoAbyssAnimation : MonoBehaviour, IAnimation<DestroyedEvent>
     {
         [Header("Animation")]
         [SerializeField] private float fallDuration = 0.5f;
@@ -15,22 +15,22 @@ namespace TCG.View.Animations
         [Header("Dependencies")]
         [SerializeField] private CardViewRegistry cardViewRegistry;
 
-        public void Play(DestroyEvent damageSideEvent, Action onComplete)
+        public void Play(DestroyedEvent damagedCardEvent, Action onComplete)
         {
-            StartCoroutine(PlayFall(damageSideEvent, onComplete));
+            StartCoroutine(PlayFall(damagedCardEvent, onComplete));
         }
 
         private IEnumerator PlayFall(
-            DestroyEvent destroyEvent,
+            DestroyedEvent destroyedEvent,
             Action onComplete)
         {
             CardView card =
-                cardViewRegistry.GetCard(destroyEvent.DestroyedCardId);
+                cardViewRegistry.GetCard(destroyedEvent.DestroyedCardId);
 
             if (card.CurrentViewContainer is not AbyssCellView)
             {
                 throw new InvalidOperationException(
-                    $"Card {destroyEvent.DestroyedCardId} is not in an AbyssCellView when falling.");
+                    $"Card {destroyedEvent.DestroyedCardId} is not in an AbyssCellView when falling.");
             }
 
             yield return card.transform

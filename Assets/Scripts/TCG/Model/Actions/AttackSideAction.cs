@@ -23,7 +23,7 @@ namespace TCG.Model.Actions
             RuntimeCard attackerCard = match.FindRuntimeCardById(_attackerCardID);
             Side defenderSide = match.Sides[_defenderSideIndex];
             
-            int damage = attackerCard.CalculateStat(match, RuntimeCard.StatType.Attack);
+            int damage = attackerCard.CalculateStat(match, StatType.Attack);
 
             //Fizzle checks
 
@@ -45,9 +45,10 @@ namespace TCG.Model.Actions
             // check for game over condition
             if (defenderSide.LifePoints <= 0)
             {
-                // prevent health from showing as a negative number in the view
                 defenderSide.LifePoints = 0;
-                // todo game over logic
+                MatchEndedEvent matchEndedEvent = new MatchEndedEvent(_defenderSideIndex ^ 1, Match.MATCH_END_GROUP_ID);
+                //match.EnqueueEvent(matchEndedEvent);
+                match.EndMatch(matchEndedEvent);
             }
             // event
             match.EnqueueEvent(new AttackedSideEvent(_attackerCardID,_defenderSideIndex,GroupId));

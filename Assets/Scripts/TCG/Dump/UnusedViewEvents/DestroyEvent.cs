@@ -10,8 +10,8 @@ namespace TCG.View.Events
 
         public DestroyEvent(DestroyedEvent destroyedEvent)
         {
-            DestroyedCardId = destroyedEvent.DestroyedId;
-            DestroyerCardId = destroyedEvent.DestroyedId;
+            DestroyedCardId = destroyedEvent.DestroyedCardId;
+            DestroyerCardId = destroyedEvent.DestroyedCardId;
             DestroyCause = destroyedEvent.DestroyCause;
         }
     }

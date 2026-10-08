@@ -1,38 +1,39 @@
 ﻿using System;
 using TCG.Model.Enums;
 using TCG.View.Events;
+using TCG.Model.Events;
 using UnityEngine;
 
 namespace TCG.View.Animations.DestroyAnimations
 {
-    public class DestroyAnimation: MonoBehaviour ,IAnimation<DestroyEvent>
+    public class DestroyAnimation: MonoBehaviour ,IAnimation<DestroyedEvent>
     {
         [SerializeField] private FallIntoAbyssAnimation fallIntoAbyssAnimation;
         [SerializeField] private StandardDestroyAnimation standardDestroyAnimation;
         [SerializeField] private CardViewRegistry cardViewRegistry;
         [SerializeField] private BoardView boardView;
 
-        public void Play(DestroyEvent damageSideEvent, Action onComplete)
+        public void Play(DestroyedEvent damagedCardEvent, Action onComplete)
         {
-            switch (damageSideEvent.DestroyCause)
+            switch (damagedCardEvent.DestroyCause)
             {
                 case DestroyCause.Push:
-                    PlayFallAnimation(damageSideEvent, onComplete);
+                    PlayFallAnimation(damagedCardEvent, onComplete);
                     break;
                 case DestroyCause.AttackDamage:
-                    PlayStandardDestroyAnimation(damageSideEvent, onComplete);
+                    PlayStandardDestroyAnimation(damagedCardEvent, onComplete);
                     break;
             }
         }
 
-        private void PlayFallAnimation(DestroyEvent destroyEvent, Action onComplete)
+        private void PlayFallAnimation(DestroyedEvent destroyedEvent, Action onComplete)
         {
-            fallIntoAbyssAnimation.Play(destroyEvent, onComplete);
+            fallIntoAbyssAnimation.Play(destroyedEvent, onComplete);
         }
 
-        private void PlayStandardDestroyAnimation(DestroyEvent destroyEvent, Action onComplete)
+        private void PlayStandardDestroyAnimation(DestroyedEvent destroyedEvent, Action onComplete)
         {
-            standardDestroyAnimation.Play(destroyEvent, onComplete);
+            standardDestroyAnimation.Play(destroyedEvent, onComplete);
         }
     }
 }

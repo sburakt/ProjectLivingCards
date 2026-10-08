@@ -43,7 +43,7 @@ namespace TCG.Model.Actions
             // TODO check for any flag that cancels action ig cannott attack or cannot be attacked
           
             
-            int amount = attackerCard.CalculateStat(match, RuntimeCard.StatType.Attack);
+            int amount = attackerCard.CalculateStat(match, StatType.Attack);
             match.PushAction( new DamageCardAction( _attackerCardID , _defenderCardID, amount, DamageType.AttackDamage, GroupId) );
             match.EnqueueEvent(new AttackedCardEvent(_attackerCardID, _defenderCardID, GroupId));
         }

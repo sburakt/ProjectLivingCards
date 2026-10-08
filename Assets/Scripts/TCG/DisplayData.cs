@@ -2,6 +2,7 @@
 using TCG.Model.Cards;
 using TCG.Model.Core;
 using TCG.Model.Effects;
+using TCG.Model.Enums;
 
 namespace TCG
 {
@@ -18,8 +19,8 @@ namespace TCG
         {
             InstanceId = card.InstanceId;
             CardName = card.StaticCard.CardId;
-            Attack = card.CalculateStat(match,RuntimeCard.StatType.Attack);
-            BaseHealth = card.GetBaseStat(RuntimeCard.StatType.Health);
+            Attack = card.CalculateStat(match,StatType.Attack);
+            BaseHealth = card.GetBaseStat(StatType.Health);
             CurrentHealth = card.CurrentHealth;
             Buffs = new List<BuffSnapshot>();
         }
@@ -29,8 +30,8 @@ namespace TCG
             RuntimeCard card = match.FindRuntimeCardById(cardId);
             InstanceId = card.InstanceId;
             CardName = card.StaticCard.CardId;
-            Attack = card.CalculateStat(match,RuntimeCard.StatType.Attack);
-            BaseHealth = card.GetBaseStat(RuntimeCard.StatType.Health);
+            Attack = card.CalculateStat(match,StatType.Attack);
+            BaseHealth = card.GetBaseStat(StatType.Health);
             CurrentHealth = card.CurrentHealth;
             Buffs = new List<BuffSnapshot>();
         }

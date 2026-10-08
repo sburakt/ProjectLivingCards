@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace TCG.View.Animations
 {
-    public class NormalSummonAnimation : MonoBehaviour, IAnimation<NormalSummonEvent>
+    public class NormalSummonAnimation : MonoBehaviour
     {
         [SerializeField] private SimpleSummonAnimation summonAnimation;
         [SerializeField] private PushMoveAnimation pushMoveAnimation;
@@ -14,29 +14,29 @@ namespace TCG.View.Animations
         [SerializeField] private DestroyAnimation destroyAnimation;
 
 
-        public void Play(NormalSummonEvent damageSideEvent, Action onComplete)
+        public void Play(NormalSummonEvent damagedCardEvent, Action onComplete)
         {
-            StartCoroutine(PlayNormalSummon(damageSideEvent, onComplete));
+            StartCoroutine(PlayNormalSummon(damagedCardEvent, onComplete));
         }
 
         private IEnumerator PlayNormalSummon(NormalSummonEvent summonEvent, Action onComplete)
         {
             int pushCount = 0; 
-            if (summonEvent.PushAbyssEvent != null)
+            if (summonEvent.DestroyedEvent != null)
             {
                 pushCount++;
-                pushAbyssAnimation.Play(summonEvent.PushAbyssEvent, () =>  pushCount -- );
+                pushAbyssAnimation.Play(summonEvent.DestroyedEvent, () =>  pushCount -- );
                 yield return new WaitForSeconds(0.1f);
             }
-            if (summonEvent.PushMoveEvent != null)
+            if (summonEvent.MovedEvent != null)
             {
                 pushCount++;
-                pushMoveAnimation.Play(summonEvent.PushMoveEvent , ()=> pushCount --);
+                pushMoveAnimation.Play(summonEvent.MovedEvent , ()=> pushCount --);
             }
-            summonAnimation.Play(summonEvent.SimpleSummonEvent, onComplete);
+            summonAnimation.Play(summonEvent.SimpleSummonedEvent, onComplete);
             yield return new WaitUntil(() => pushCount == 0);
-            if(summonEvent.DestroyEvent != null)
-                destroyAnimation.Play(summonEvent.DestroyEvent, () => {});
+            if(summonEvent.DestroyedEvent != null)
+                destroyAnimation.Play(summonEvent.DestroyedEvent, () => {});
         }
     }
 }

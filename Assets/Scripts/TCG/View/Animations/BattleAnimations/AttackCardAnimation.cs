@@ -1,12 +1,12 @@
 ﻿using System;
 using System.Collections;
 using DG.Tweening;
-using TCG.View.Events;
+using TCG.Model.Events;
 using UnityEngine;
 
 namespace TCG.View.Animations.BattleAnimations
 {
-    public class AttackCardAnimation : MonoBehaviour, IAnimation<AttackCardEvent>
+    public class AttackCardAnimation : MonoBehaviour, IAnimation<AttackedCardEvent>
     {
         [Header("Animation")]
         [SerializeField] private float attackDuration = 0.2f;
@@ -14,19 +14,19 @@ namespace TCG.View.Animations.BattleAnimations
         [Header("Dependencies")]
         [SerializeField] private CardViewRegistry cardViewRegistry;
 
-        public void Play(AttackCardEvent damageSideEvent, Action onComplete)
+        public void Play(AttackedCardEvent damagedCardEvent, Action onComplete)
         {
-            Play(damageSideEvent, null, onComplete);
+            Play(damagedCardEvent, null, onComplete);
         }
-        public void Play(AttackCardEvent damageSideEvent, Action onImpact, Action onComplete)
+        public void Play(AttackedCardEvent damagedCardEvent, Action onImpact, Action onComplete)
         {
-            StartCoroutine(PlayAttack(damageSideEvent, onImpact, onComplete));
+            StartCoroutine(PlayAttack(damagedCardEvent, onImpact, onComplete));
         }
-        private IEnumerator PlayAttack( AttackCardEvent attackCardEvent,Action onImpact ,Action onComplete)
+        private IEnumerator PlayAttack( AttackedCardEvent attackedCardEvent,Action onImpact ,Action onComplete)
         {
-            CardView attacker = cardViewRegistry.GetCard(attackCardEvent.AttackerCardId);
+            CardView attacker = cardViewRegistry.GetCard(attackedCardEvent.AttackerCardId);
 
-            CardView target = cardViewRegistry.GetCard(attackCardEvent.DefenderCardId);
+            CardView target = cardViewRegistry.GetCard(attackedCardEvent.DefenderCardId);
 
             Vector3 originalPosition = attacker.transform.position;
 

@@ -1,12 +1,12 @@
 ﻿using System;
 using DG.Tweening;
-using TCG.View.Events;
+using TCG.Model.Events;
 using TMPro;
 using UnityEngine;
 
 namespace TCG.View.Animations.DamageAnimations
 {
-    public class DamageCardAnimation : MonoBehaviour, IAnimation<DamageCardEvent>
+    public class DamageCardAnimation : MonoBehaviour, IAnimation<DamagedCardEvent>
     {
         [Header("Animations")]
         [SerializeField] private float duration = 0.6f;
@@ -16,14 +16,14 @@ namespace TCG.View.Animations.DamageAnimations
         [SerializeField] private CardViewRegistry cardViewRegistry;
         [SerializeField] private TMP_Text damageTextPrefab;
 
-        public void Play(DamageCardEvent damageSideEvent, Action onComplete)
+        public void Play(DamagedCardEvent damagedCardEvent, Action onComplete)
         {
             Debug.Log("Playing damage card animation");
-            CardView card = cardViewRegistry.GetCard(damageSideEvent.DamagedCardId);
-
+            CardView card = cardViewRegistry.GetCard(damagedCardEvent.DamagedCardId);
+            card.DecreaseHealth(damagedCardEvent.DamageAmount);
             TMP_Text damageText = Instantiate(damageTextPrefab, card.transform);
 
-            damageText.text = $"-{damageSideEvent.Amount}";
+            damageText.text = $"-{damagedCardEvent.DamageAmount}";
 
             Transform textTransform = damageText.transform;
 

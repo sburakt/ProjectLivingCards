@@ -1,11 +1,11 @@
 ﻿using System;
+using TCG.Model.Events;
 using TCG.View.Events;
 
 namespace TCG.View.Animations
 {
-    public interface IAnimation<in TEvent> where TEvent : ViewEvent
-    // note to self check the diff in and co var again some time
+    public interface IAnimation<in TEvent> where TEvent : MatchEvent
     {
-        void Play(TEvent damageSideEvent, Action onComplete);
+        void Play(TEvent matchEvent, Action onComplete);
     }
 }

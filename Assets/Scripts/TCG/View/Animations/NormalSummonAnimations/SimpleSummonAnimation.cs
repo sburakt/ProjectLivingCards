@@ -1,12 +1,12 @@
 ﻿using System;
 using System.Collections;
 using DG.Tweening;
-using TCG.View.Events;
+using TCG.Model.Events;
 using UnityEngine;
 
 namespace TCG.View.Animations
 {
-    public class SimpleSummonAnimation : MonoBehaviour, IAnimation<SimpleSummonEvent>
+    public class SimpleSummonAnimation : MonoBehaviour, IAnimation<SimpleSummonedEvent>
     {
         [Header("Summon Animation")] 
         [SerializeField] public float summonDuration = 0.5f;
@@ -17,16 +17,16 @@ namespace TCG.View.Animations
         [SerializeField] private CardViewRegistry cardViewRegistry;
         [SerializeField] private BoardView boardManager;
 
-        public void Play(SimpleSummonEvent damageSideEvent, Action onComplete)
+        public void Play(SimpleSummonedEvent simpleSummonedEvent, Action onComplete)
         {
-            StartCoroutine(PlaySimpleSummon(damageSideEvent, onComplete));
+            StartCoroutine(PlaySimpleSummon(simpleSummonedEvent, onComplete));
             
         }
 
-        private IEnumerator PlaySimpleSummon(SimpleSummonEvent summonEvent, Action onComplete)
+        private IEnumerator PlaySimpleSummon(SimpleSummonedEvent summonEvent, Action onComplete)
         {
-            FieldDisplay summonedField = boardManager.sideViews[summonEvent.SummoningSideIndex].fieldDisplay;
-            HandView handView = boardManager.sideViews[summonEvent.SummoningSideIndex].handView;
+            FieldDisplay summonedField = boardManager.sideViews[summonEvent.SummonedPosition.SideIndex].fieldDisplay;
+            HandView handView = boardManager.sideViews[summonEvent.SummonedPosition.SideIndex].handView;
             CellView summonedCell = summonedField.GetCell(summonEvent.SummonedPosition);
             CardView summonedCard = cardViewRegistry.GetCard(summonEvent.SummonedCardId);
             summonedCard.MoveTo(summonedCell);
