@@ -28,7 +28,7 @@ namespace TCG.Model.Effects
             if (e is DestroyedEvent destroyCardEvent)
             {
                 RuntimeCard card = match.FindRuntimeCardById(OwnerInstanceId);
-                if (card == null || card.State != RuntimeCard.CardState.OnBoard)
+                if (card == null || card.State != CardState.OnBoard)
                     return; // fizzle safely
                 int oldAttack = card.CalculateStat(match, StatType.Attack);
                 Stack++;
@@ -53,7 +53,7 @@ namespace TCG.Model.Effects
         public override bool ShouldTerminate(Match match)
         {
             RuntimeCard card = match.FindRuntimeCardById(OwnerInstanceId);
-            if (card == null || card.State != RuntimeCard.CardState.OnBoard)
+            if (card == null || card.State != CardState.OnBoard)
                 return true;
             return false;
         }

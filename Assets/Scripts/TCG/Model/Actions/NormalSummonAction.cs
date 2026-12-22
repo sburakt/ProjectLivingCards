@@ -27,7 +27,7 @@ namespace TCG.Model.Actions
             RuntimeCard card = match.FindRuntimeCardById(_cardId, _summonerSideIndex);
             
             // fizzle checks
-            if (card.State != RuntimeCard.CardState.InHand)
+            if (card.State != CardState.InHand)
                 return;
 
             Cell cell = match.GetCell(_position);

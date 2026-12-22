@@ -10,15 +10,6 @@ namespace TCG.Model.Cards
     {    
         public int InstanceId { get; private set; }
         public StaticCard StaticCard { get; private set; }
-        public enum CardState
-        {
-            InDeck,
-            InHand,
-            OnBoard,
-            InGraveyard,
-            Exiled
-        }
-        
 
         public CardState State { get; private set; }
         public List<Effect> CardEffects { get; private set; }

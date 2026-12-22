@@ -34,7 +34,7 @@ namespace TCG.View
             cardName.text = data.CardName;
             cardId.text =  data.InstanceId.ToString();
             attack.text = data.Attack.ToString();
-            health.text = data.CurrentHealth.ToString();
+            health.text = data.Health.ToString();
            // baseHealth.text = data.BaseHealth.ToString();
         }
 
@@ -47,7 +47,7 @@ namespace TCG.View
                     attack.text = newValue.ToString();
                     break;
                 case StatType.Health:
-                    CardSnapshot.CurrentHealth = newValue;
+                    CardSnapshot.Health = newValue;
                     health.text = newValue.ToString();
                     break;
             }
@@ -55,10 +55,10 @@ namespace TCG.View
 
         public void DecreaseHealth(int amount)
         {
-            CardSnapshot.CurrentHealth -= amount;
-            if (CardSnapshot.CurrentHealth < 0)
-                CardSnapshot.CurrentHealth = 0;
-            health.text = CardSnapshot.CurrentHealth.ToString();
+            CardSnapshot.Health -= amount;
+            if (CardSnapshot.Health < 0)
+                CardSnapshot.Health = 0;
+            health.text = CardSnapshot.Health.ToString();
         }
     }
 }

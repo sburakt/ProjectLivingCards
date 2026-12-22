@@ -33,7 +33,7 @@ namespace TCG.Model.Actions
             Position beforePushPosition = pushedCard.Position;
             
             //fizzle check
-            if (pushedCard.State != RuntimeCard.CardState.OnBoard)
+            if (pushedCard.State != CardState.OnBoard)
             {
                 return;
             }

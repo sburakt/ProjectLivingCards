@@ -26,12 +26,12 @@ namespace TCG.Model.Actions
             RuntimeCard toBeDestroyedCard = match.FindRuntimeCardById(_toBeDestroyedCardId);
             
             // fizzle checks
-            if (toBeDestroyedCard.State != RuntimeCard.CardState.OnBoard) return;
+            if (toBeDestroyedCard.State != CardState.OnBoard) return;
             
             Cell cell = match.GetCell(toBeDestroyedCard.Position);
 
             cell.RemoveCard();
-            toBeDestroyedCard.SetState(RuntimeCard.CardState.InGraveyard);
+            toBeDestroyedCard.SetState(CardState.InGraveyard);
             toBeDestroyedCard.Owner.Graveyard.Add(toBeDestroyedCard);
            
             

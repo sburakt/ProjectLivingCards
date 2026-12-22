@@ -28,7 +28,7 @@ namespace TCG.Model.Actions
             //Fizzle checks
 
             // check if attacker card is on field
-            if(attackerCard.State != RuntimeCard.CardState.OnBoard)
+            if(attackerCard.State != CardState.OnBoard)
                 return;
             // check if attacker card is on the attacker field
             if(attackerCard.Position.SideIndex == _defenderSideIndex)

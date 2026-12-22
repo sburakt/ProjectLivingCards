@@ -1,5 +1,6 @@
 ﻿using TCG.Model.Cards;
 using TCG.Model.Core;
+using TCG.Model.Enums;
 using TCG.Model.Events;
 using UnityEngine;
 
@@ -34,7 +35,7 @@ namespace TCG.Model.Actions
             drawingSide.Deck.RemoveAt(drawingSide.Deck.Count - 1);
             // put the card to hand and change status
             drawingSide.Hand.Add(drawnCard);
-            drawnCard.SetState(RuntimeCard.CardState.InHand);
+            drawnCard.SetState(CardState.InHand);
             // events
             match.EnqueueEvent(new DrawnEvent(drawnCard.InstanceId,_drawingSideIndex,GroupId));
         }

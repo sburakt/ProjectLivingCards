@@ -11,8 +11,10 @@ namespace TCG
         public int InstanceId;
         public string CardName;
         public int Attack;
-        public int CurrentHealth;
-        public int BaseHealth;
+        public int Health;
+        public CardState State;
+        public int ControllerSideIndex;
+        public bool IsHidden;
         public List<BuffSnapshot> Buffs;
 
         public CardSnapshot(RuntimeCard card, Match match)
@@ -20,21 +22,27 @@ namespace TCG
             InstanceId = card.InstanceId;
             CardName = card.StaticCard.CardId;
             Attack = card.CalculateStat(match,StatType.Attack);
-            BaseHealth = card.GetBaseStat(StatType.Health);
-            CurrentHealth = card.CurrentHealth;
+            Health = card.CurrentHealth;
+            State = card.State;
+            IsHidden = false;
+            ControllerSideIndex = card.Controller.SideIndex;
             Buffs = new List<BuffSnapshot>();
         }
         
-        public CardSnapshot(int cardId, Match match)
+        public CardSnapshot(int cardId, Match match) : this(match.FindRuntimeCardById(cardId), match)
         {
-            RuntimeCard card = match.FindRuntimeCardById(cardId);
-            InstanceId = card.InstanceId;
-            CardName = card.StaticCard.CardId;
-            Attack = card.CalculateStat(match,StatType.Attack);
-            BaseHealth = card.GetBaseStat(StatType.Health);
-            CurrentHealth = card.CurrentHealth;
-            Buffs = new List<BuffSnapshot>();
+            
         }
+        
+        private CardSnapshot(CardSnapshot cs)
+        {
+            InstanceId = cs.InstanceId;
+            ControllerSideIndex = cs.ControllerSideIndex;
+            State = cs.State;
+            IsHidden = true;
+        }
+ 
+        public static CardSnapshot Hidden(CardSnapshot cs) => new CardSnapshot(cs);
     }
 
     public class BuffSnapshot
@@ -43,7 +51,6 @@ namespace TCG
         public int TargetId;
         public int BuffId;
         public int? StackCount;
-
     }
 
     public class SideSnapshot
@@ -90,7 +97,6 @@ namespace TCG
         public SideSnapshot[] Sides;
         public int ActiveSideIndex;
         public List<BuffSnapshot> Buffs;
-        //public Dictionary<int, CardSnapshot> Cards;
 
         public BoardSnapshot(Match match)
         {
@@ -101,14 +107,6 @@ namespace TCG
             };
             ActiveSideIndex = match.ActiveSideIndex;
             Buffs = new List<BuffSnapshot>();
-            // Cards = new Dictionary<int, CardSnapshot>();
-            // for (int i = 0; i < 2; i++)
-            // {
-            //     foreach (int id in Sides[i].GetCardIds())
-            //     {
-            //         Cards[id] = new CardSnapshot(match.FindRuntimeCardById(id), match);
-            //     }
-            // }
             foreach (Effect effect in match.EffectList)
             {
                 if (effect is IBuff buff)
@@ -124,19 +122,5 @@ namespace TCG
             }
         }
 
-        // private void AddBuffs(Match match)
-        // {
-        //     foreach (Effect effect in match.EffectList)
-        //     {
-        //         if (effect is IBuff buff)
-        //         {
-        //             Cards[buff.SourceInstanceId].Buffs.Add(new BuffSnapshot()
-        //             {
-        //                 BuffId = buff.BuffId,
-        //                 StackCount = buff.Stack
-        //             });
-        //         }
-        //     }
-        // }
     }
 }

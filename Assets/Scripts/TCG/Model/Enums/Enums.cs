@@ -39,6 +39,15 @@
         Attack,
         Health
     }
+    
+    public enum CardState
+    {
+        InDeck,
+        InHand,
+        OnBoard,
+        InGraveyard,
+        Exiled
+    }
 }
 
 

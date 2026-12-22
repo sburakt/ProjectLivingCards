@@ -17,7 +17,7 @@ namespace TCG.View
             cardName.text = data.CardName;
             cardId.text =  data.InstanceId.ToString();
             attack.text = data.Attack.ToString();
-            health.text = data.CurrentHealth.ToString();
+            health.text = data.Health.ToString();
         }
     }
 }

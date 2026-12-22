@@ -28,7 +28,7 @@ namespace TCG.Model.Actions
 
             // check if any card not on board
             
-            if (attackerCard.State != RuntimeCard.CardState.OnBoard || defenderCard.State != RuntimeCard.CardState.OnBoard)
+            if (attackerCard.State != CardState.OnBoard || defenderCard.State != CardState.OnBoard)
                 return;
             
             if (attackerCard.Position.SideIndex != attackerSideIndex)

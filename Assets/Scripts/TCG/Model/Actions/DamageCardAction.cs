@@ -33,7 +33,7 @@ namespace TCG.Model.Actions
             RuntimeCard target = match.FindRuntimeCardById(_targetCardId);
             
             // fizzle check
-            if (target.State != RuntimeCard.CardState.OnBoard)
+            if (target.State != CardState.OnBoard)
                 return;
             
             target.DecreaseHealth(_amount);

@@ -1,5 +1,6 @@
 ﻿using TCG.Model.Cards;
 using TCG.Model.Core;
+using TCG.Model.Enums;
 using TCG.Model.Events;
 
 namespace TCG.Model.Actions
@@ -21,7 +22,7 @@ namespace TCG.Model.Actions
             base.UpdateGroupID(match);
             RuntimeCard card = match.FindRuntimeCardById(_cardId);
             // fizzle check card must be on the field for MoveACtion
-            if (card.State != RuntimeCard.CardState.OnBoard) 
+            if (card.State != CardState.OnBoard) 
                 return;
 
             Position oldPosition = card.Position;

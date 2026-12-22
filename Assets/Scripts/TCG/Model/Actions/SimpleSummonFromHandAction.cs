@@ -1,5 +1,6 @@
 ﻿using TCG.Model.Cards;
 using TCG.Model.Core;
+using TCG.Model.Enums;
 using TCG.Model.Events;
 
 namespace TCG.Model.Actions
@@ -22,14 +23,14 @@ namespace TCG.Model.Actions
             Cell cell = match.GetCell(_position);
 
             // fizzle check
-            if (card.State != RuntimeCard.CardState.InHand)
+            if (card.State != CardState.InHand)
                 return;
             if (cell.IsFull)
                 return;
 
             Side side = card.Owner;
             side.Hand.Remove(card);
-            card.SetState(RuntimeCard.CardState.OnBoard);
+            card.SetState(CardState.OnBoard);
             cell.SetCard(card);
             card.SetPosition(_position);
 
