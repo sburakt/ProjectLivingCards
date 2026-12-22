@@ -8,32 +8,41 @@ using UnityEngine;
 public class MatchInitializer : MonoBehaviour
 {
     [SerializeField] private List<PersistentCard> playerDeck;
-    [SerializeField] private MatchView view;
-    
+    [SerializeField] private MatchView firstPlayerView;
+    [SerializeField] private MatchView secondPlayerView;
+
     private void Start()
     {
-        Debug.Log("pre Game initialized");
         Initialize();
     }
-    
+
     public void Initialize()
     {
-        // get deck json create static cards
+        if (firstPlayerView == null || secondPlayerView == null || firstPlayerView == secondPlayerView)
+        {
+            Debug.LogError("CardDebug requires two distinct player views. Check the MatchInitializer view references.", this);
+            return;
+        }
+
         JsonLoader.Load();
 
-        // create players
-        Player gamePlayer = new Player();
-        Player enemyPlayer = new Player();
-        gamePlayer.PersistentDeck = playerDeck;
-        enemyPlayer.PersistentDeck = playerDeck;
+        var firstPlayer = new Player { PersistentDeck = playerDeck };
+        var secondPlayer = new Player { PersistentDeck = playerDeck };
+        var match = new Match(firstPlayer, secondPlayer);
 
-        // create match
-        Match match = new Match(gamePlayer, enemyPlayer);
-        
-        // create presenter
-        MatchPresenter presenter = new MatchPresenter(match,view);
+        firstPlayerView.InputRequested += ShowPerspective;
+        secondPlayerView.InputRequested += ShowPerspective;
+        ShowPerspective(firstPlayerView);
 
-        // start match
+        var views = new[] { firstPlayerView, secondPlayerView };
+        IPlayerInputController[] controllers = { firstPlayerView, secondPlayerView };
+        var presenter = new MatchPresenter(match, views, controllers);
         presenter.StartMatch();
+    }
+
+    private void ShowPerspective(MatchView selected)
+    {
+        firstPlayerView.SetVisible(selected == firstPlayerView);
+        secondPlayerView.SetVisible(selected == secondPlayerView);
     }
 }

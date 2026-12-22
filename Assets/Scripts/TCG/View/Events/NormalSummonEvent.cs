@@ -1,65 +1,54 @@
-﻿using System.Collections.Generic;
-using TCG.Model.Enums;
-using TCG.Model.Events;
-using TCG.Presenter;
-using UnityEngine;
+using TCG.Model.Core;
 
 namespace TCG.View.Events
 {
     public class NormalSummonEvent : ViewEvent
     {
-        //private readonly int _summoningSideIndex;
-        
-        //private VerticalPushDirection _verticalPushDirection;
-        public SimpleSummonedEvent SimpleSummonedEvent { get; private set; }
-        public MovedEvent MovedEvent { get; private set; }
-        public DestroyedEvent DestroyedEvent { get; private set; }
+        public SummonPlacement Placement { get; }
+        public PushedCardMove? Move { get; }
+        public AbyssEjection? Ejection { get; }
 
-        public NormalSummonEvent(List<EventSnapshot> group)
+        public NormalSummonEvent(SummonPlacement placement, PushedCardMove? move, AbyssEjection? ejection)
         {
-            if (group[0].MatchEvent is NormalSummonedEvent normalSummonedEvent)
-            {
-                //_summoningSideIndex = normalSummonedEvent.SummoningSideIndex;
-                //_verticalPushDirection = normalSummonedEvent.Direction;
-            }
-            foreach (EventSnapshot eventSs in group)
-            {
+            Placement = placement;
+            Move = move;
+            Ejection = ejection;
+        }
+    }
 
-                if (eventSs.MatchEvent is MovedEvent movedEvent)
-                {
-                    MovedEvent = movedEvent;
-                }
+    public readonly struct SummonPlacement
+    {
+        public CardSnapshot Card { get; }
+        public Position Destination { get; }
 
-                else if (eventSs.MatchEvent is DestroyedEvent destroyedEvent)
-                {
-                    if (destroyedEvent.DestroyCause != DestroyCause.Push)
-                        continue;
-                    DestroyedEvent = destroyedEvent;
-                }
+        public SummonPlacement(CardSnapshot card, Position destination)
+        {
+            Card = card;
+            Destination = destination;
+        }
+    }
 
-                else if (eventSs.MatchEvent is SimpleSummonedEvent summonedEvent)
-                {
-                    SimpleSummonedEvent = summonedEvent;
-                }
-                else if (eventSs.MatchEvent is PushedEvent pushedEvent)
-                {
-                    //Debug.Log($"Pushed Event");
-                }
+    public readonly struct PushedCardMove
+    {
+        public int CardId { get; }
+        public Position Destination { get; }
 
-                else if (eventSs.MatchEvent is EnteredFieldEvent)
-                {
-                    //Debug.Log($"Entered Field");
-                }
+        public PushedCardMove(int cardId, Position destination)
+        {
+            CardId = cardId;
+            Destination = destination;
+        }
+    }
 
-                else if (eventSs.MatchEvent is NormalSummonedEvent)
-                {
-                    //Debug.Log($"NormalSummon");
-                }
-                else
-                {
-                    //Debug.Log($"different event {eventSs.MatchEvent.GetType().Name}");
-                }
-            }
+    public readonly struct AbyssEjection
+    {
+        public int CardId { get; }
+        public Position Source { get; }
+
+        public AbyssEjection(int cardId, Position source)
+        {
+            CardId = cardId;
+            Source = source;
         }
     }
 }

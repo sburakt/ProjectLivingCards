@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using TCG.Model.Cards;
 using TCG.Model.Core;
 using TCG.Model.Actions;
@@ -44,12 +44,7 @@ namespace TCG.Model.Phases
 
         private InputRequest BuildInputRequest(Match match)
         {
-            InputRequest inputRequest = new InputRequest()
-            {
-                DisplayMessage = "Main Phase Input",
-                LegalMoves = GetLegalMoves(match)
-            };
-            return inputRequest;
+            return new InputRequest(match.ActiveSideIndex, "Main Phase Input", GetLegalMoves(match).AsReadOnly());
         }
         
         private List<PlayerMove> GetLegalMoves(Match match)

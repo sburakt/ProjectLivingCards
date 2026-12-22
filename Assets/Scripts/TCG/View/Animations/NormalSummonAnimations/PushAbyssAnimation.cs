@@ -1,13 +1,13 @@
-﻿using System;
+using System;
 using System.Collections;
 using DG.Tweening;
-using TCG.Model.Enums;
-using TCG.Model.Events;
+using TCG.Model.Core;
+using TCG.View.Events;
 using UnityEngine;
 
 namespace TCG.View.Animations
 {
-    public class PushAbyssAnimation : MonoBehaviour, IAnimation<DestroyedEvent>
+    public class PushAbyssAnimation : MonoBehaviour, IAnimation<AbyssEjection>
     {
         [Header("Animation")]
         [SerializeField] private float moveToAbyssDuration = 0.3f;
@@ -16,24 +16,18 @@ namespace TCG.View.Animations
         [SerializeField] CardViewRegistry CardViewRegistry;
         [SerializeField] AbyssAreaView AbyssAreaView;
         
-        public void Play(DestroyedEvent destroyedEvent, Action onComplete)
+        public void Play(AbyssEjection ejection, Action onComplete)
         {
-            StartCoroutine(PlayPushAbyss(destroyedEvent, onComplete));
+            StartCoroutine(PlayPushAbyss(ejection, onComplete));
         }
 
-        private IEnumerator PlayPushAbyss(DestroyedEvent destroyedEvent, Action onComplete)
+        private IEnumerator PlayPushAbyss(AbyssEjection ejection, Action onComplete)
         {
-            CardView pushedCard = CardViewRegistry.GetCard(destroyedEvent.DestroyedCardId);
-
-            if (pushedCard.CurrentViewContainer is not CellView cellView)
-                throw new InvalidOperationException($"Card {destroyedEvent.DestroyedCardId} is not in a CellView when pushed to Abyss.");
-
-            int laneIndex = cellView.Position.LaneIndex;
-            AbyssCellView abyssCell;
-            if (cellView.Position.IsFront)
-                abyssCell = AbyssAreaView.abyssCellsMid[laneIndex];
-            else
-                abyssCell = AbyssAreaView.AbyssCellsSide[cellView.Position.SideIndex][laneIndex];
+            CardView pushedCard = CardViewRegistry.GetCard(ejection.CardId);
+            Position source = ejection.Source;
+            AbyssCellView abyssCell = source.IsFront
+                ? AbyssAreaView.abyssCellsMid[source.LaneIndex]
+                : AbyssAreaView.AbyssCellsSide[source.SideIndex][source.LaneIndex];
             pushedCard.MoveTo(abyssCell);
             
             yield return pushedCard.transform

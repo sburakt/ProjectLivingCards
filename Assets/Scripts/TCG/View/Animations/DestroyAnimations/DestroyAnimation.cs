@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using TCG.Model.Enums;
 using TCG.View.Events;
 using TCG.Model.Events;
@@ -18,7 +18,7 @@ namespace TCG.View.Animations.DestroyAnimations
             switch (damagedCardEvent.DestroyCause)
             {
                 case DestroyCause.Push:
-                    PlayFallAnimation(damagedCardEvent, onComplete);
+                    PlayFall(damagedCardEvent.DestroyedCardId, onComplete);
                     break;
                 case DestroyCause.AttackDamage:
                     PlayStandardDestroyAnimation(damagedCardEvent, onComplete);
@@ -26,9 +26,9 @@ namespace TCG.View.Animations.DestroyAnimations
             }
         }
 
-        private void PlayFallAnimation(DestroyedEvent destroyedEvent, Action onComplete)
+        public void PlayFall(int cardId, Action onComplete)
         {
-            fallIntoAbyssAnimation.Play(destroyedEvent, onComplete);
+            fallIntoAbyssAnimation.Play(cardId, onComplete);
         }
 
         private void PlayStandardDestroyAnimation(DestroyedEvent destroyedEvent, Action onComplete)

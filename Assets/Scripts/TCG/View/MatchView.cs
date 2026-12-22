@@ -1,6 +1,7 @@
 using System;
-using System.Collections.Generic;
+using System.Collections;
 using TCG.Model.Core;
+using TCG.Presenter;
 using TCG.View.Events;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -8,66 +9,93 @@ using UnityEngine.UI;
 
 namespace TCG.View
 {
-    public class MatchView : MonoBehaviour
+    public class MatchView : MonoBehaviour, IPlayerInputController
     {
         [FormerlySerializedAs("_text")] [SerializeField] private Text text;
         [FormerlySerializedAs("_StateText")] [SerializeField] private Text stateText;
-        [FormerlySerializedAs("_logs")] [SerializeField] private Text logs;
         [FormerlySerializedAs("_moveButtonContainer")] [SerializeField] private Transform moveButtonContainer;
         [FormerlySerializedAs("_buttonPrefab")] [SerializeField] private Button buttonPrefab;
-        
+
         [SerializeField] private ViewEventHandler viewEventHandler;
         [SerializeField] private BoardView boardView;
-        public Action<PlayerInput> OnInputSubmitted;
-        private List<PlayerMove> _moves;
-        private bool _isWaitingForInput = false;
-                
-        public void ShowState(string state)
+
+        public event Action<MatchView> InputRequested;
+
+        private Camera _camera;
+        private AudioListener _audioListener;
+        private Canvas[] _canvases;
+        private GraphicRaycaster[] _raycasters;
+
+        private void Awake()
         {
-            stateText.text = state;
+            _camera = GetComponentInChildren<Camera>(true);
+            _audioListener = GetComponentInChildren<AudioListener>(true);
+            _canvases = GetComponentsInChildren<Canvas>(true);
+            _raycasters = GetComponentsInChildren<GraphicRaycaster>(true);
         }
 
-        public void ShowMoves(List<PlayerMove> moves)
+        public void SetVisible(bool visible)
         {
-            for (int i = 0; i < moves.Count; i++)
+            _camera.enabled = visible;
+            _audioListener.enabled = visible;
+            foreach (Canvas canvas in _canvases)
+                canvas.enabled = visible;
+            foreach (GraphicRaycaster raycaster in _raycasters)
+                raycaster.enabled = visible;
+        }
+
+        public void RequestInput(InputRequest request, Action<int> submitOption)
+        {
+            InputRequested?.Invoke(this);
+            StartCoroutine(ShowMovesAfterPlayback(request, submitOption));
+        }
+
+        private IEnumerator ShowMovesAfterPlayback(InputRequest request, Action<int> submitOption)
+        {
+            yield return new WaitUntil(() => !viewEventHandler.IsPlaying);
+
+            bool submitted = false;
+            for (int i = 0; i < request.LegalMoves.Count; i++)
             {
-                PlayerMove move = moves[i];
-                int index = i;
-                Button btn = Instantiate(buttonPrefab, moveButtonContainer);
-                btn.GetComponentInChildren<Text>().text = move.ToDisplayString();
-                btn.onClick.AddListener(() => SendInput(new PlayerInput(index)));
+                int optionIndex = i;
+                Button button = Instantiate(buttonPrefab, moveButtonContainer);
+                button.GetComponentInChildren<Text>().text = request.LegalMoves[i].ToDisplayString();
+                button.onClick.AddListener(() =>
+                {
+                    if (submitted)
+                        return;
+
+                    submitted = true;
+                    ClearMoves();
+                    submitOption(optionIndex);
+                });
             }
         }
-    
-        public void EnqueueNewEvent(ViewEvent ve)
+
+        private void ClearMoves()
         {
-            viewEventHandler.EnqueueEvent(ve);
+            foreach (Transform child in moveButtonContainer)
+            {
+                child.gameObject.SetActive(false);
+                Destroy(child.gameObject);
+            }
         }
 
-
-        public void ShowOutput(string output)
+        public void EnqueueNewEvent(ViewEvent viewEvent)
         {
-            text.text = output;
-            _isWaitingForInput = true;
+            viewEventHandler.EnqueueEvent(viewEvent);
+        }
+
+        public void ShowState(string status, string state)
+        {
+            text.text = status;
+            stateText.text = state;
         }
 
         public void Sync(BoardSnapshot boardSnapshot)
         {
             boardView.sideViews[0].SetLP(boardSnapshot.Sides[0].LifePoints);
-            boardView.sideViews[1].SetLP(boardSnapshot.Sides[0].LifePoints);
-        }
-
-        private void SendInput(PlayerInput input)
-        {
-            if (_isWaitingForInput)
-            {
-                _isWaitingForInput = false;
-                foreach (Transform child in moveButtonContainer)
-                {
-                    Destroy(child.gameObject);
-                }
-                OnInputSubmitted?.Invoke(input);
-            }
+            boardView.sideViews[1].SetLP(boardSnapshot.Sides[1].LifePoints);
         }
     }
 }

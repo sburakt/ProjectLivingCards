@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using TCG.View.Animations.DestroyAnimations;
 using TCG.View.Events;
@@ -13,30 +13,35 @@ namespace TCG.View.Animations
         [SerializeField] private PushAbyssAnimation pushAbyssAnimation;
         [SerializeField] private DestroyAnimation destroyAnimation;
 
-
-        public void Play(NormalSummonEvent damagedCardEvent, Action onComplete)
+        public void Play(NormalSummonEvent summonEvent, Action onComplete)
         {
-            StartCoroutine(PlayNormalSummon(damagedCardEvent, onComplete));
+            StartCoroutine(PlayNormalSummon(summonEvent, onComplete));
         }
 
         private IEnumerator PlayNormalSummon(NormalSummonEvent summonEvent, Action onComplete)
         {
-            int pushCount = 0; 
-            if (summonEvent.DestroyedEvent != null)
+            int pending = 1;
+            if (summonEvent.Ejection is AbyssEjection ejection)
             {
-                pushCount++;
-                pushAbyssAnimation.Play(summonEvent.DestroyedEvent, () =>  pushCount -- );
+                pending++;
+                pushAbyssAnimation.Play(ejection, () => pending--);
                 yield return new WaitForSeconds(0.1f);
             }
-            if (summonEvent.MovedEvent != null)
+            if (summonEvent.Move is PushedCardMove move)
             {
-                pushCount++;
-                pushMoveAnimation.Play(summonEvent.MovedEvent , ()=> pushCount --);
+                pending++;
+                pushMoveAnimation.Play(move, () => pending--);
             }
-            summonAnimation.Play(summonEvent.SimpleSummonedEvent, onComplete);
-            yield return new WaitUntil(() => pushCount == 0);
-            if(summonEvent.DestroyedEvent != null)
-                destroyAnimation.Play(summonEvent.DestroyedEvent, () => {});
+            summonAnimation.Play(summonEvent.Placement, () => pending--);
+            yield return new WaitUntil(() => pending == 0);
+
+            if (summonEvent.Ejection is AbyssEjection fallingCard)
+            {
+                bool fallComplete = false;
+                destroyAnimation.PlayFall(fallingCard.CardId, () => fallComplete = true);
+                yield return new WaitUntil(() => fallComplete);
+            }
+            onComplete?.Invoke();
         }
     }
 }

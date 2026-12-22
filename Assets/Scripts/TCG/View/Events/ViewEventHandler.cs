@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using TCG.View.Events;
 using TCG.View.Animations;
@@ -18,7 +18,9 @@ namespace TCG.View.Events
         private bool _processing = false;
         private readonly Queue<ViewEvent> _viewEvents = new Queue<ViewEvent>();
 
-        private void Start()
+        public bool IsPlaying => _processing;
+
+        private void Awake()
         {
             sequentialAnimationPlayer = new SequentialAnimationPlayer(sequentialAnimator);
         }

@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using TCG.Model.Cards;
 using TCG.Model.Core;
 using TCG.Model.Effects;
@@ -43,6 +43,13 @@ namespace TCG
         }
  
         public static CardSnapshot Hidden(CardSnapshot cs) => new CardSnapshot(cs);
+
+        internal CardSnapshot Copy()
+        {
+            var copy = (CardSnapshot)MemberwiseClone();
+            copy.Buffs = new List<BuffSnapshot>(Buffs);
+            return copy;
+        }
     }
 
     public class BuffSnapshot

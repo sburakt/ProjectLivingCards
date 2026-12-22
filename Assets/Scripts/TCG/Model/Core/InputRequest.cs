@@ -1,24 +1,31 @@
-﻿using System.Collections.Generic;
+using System;
+using System.Collections.Generic;
 using TCG.Model.Enums;
 
 namespace TCG.Model.Core
 {
     public class InputRequest
     {
-        public InputRequestType Type;
-        public string DisplayMessage;
-        public List<PlayerMove> LegalMoves;
-    }
-    
-    
+        public static InputRequest GameOver { get; } = new InputRequest();
 
-    public class PlayerInput
-    {
-        public int OptionIndex { get; }
-    
-        public PlayerInput(int optionIndex)
+        public InputRequestType Type { get; }
+        public int? SideIndex { get; }
+        public string DisplayMessage { get; }
+        public IReadOnlyList<PlayerMove> LegalMoves { get; }
+
+        public InputRequest(int sideIndex, string displayMessage, IReadOnlyList<PlayerMove> legalMoves)
         {
-            OptionIndex = optionIndex;
+            Type = InputRequestType.SelectMove;
+            SideIndex = sideIndex;
+            DisplayMessage = displayMessage;
+            LegalMoves = legalMoves;
+        }
+
+        private InputRequest()
+        {
+            Type = InputRequestType.GameOver;
+            DisplayMessage = "Match over";
+            LegalMoves = Array.Empty<PlayerMove>();
         }
     }
 }

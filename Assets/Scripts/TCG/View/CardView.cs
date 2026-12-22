@@ -1,4 +1,4 @@
-﻿using TCG.Model.Enums;
+using TCG.Model.Enums;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -21,7 +21,7 @@ namespace TCG.View
         {
             CurrentViewContainer?.RemoveCard(this);
 
-            newViewContainer.AddCard(this);
+            newViewContainer?.AddCard(this);
 
             CurrentViewContainer = newViewContainer;
         }
@@ -31,10 +31,10 @@ namespace TCG.View
         {
             
             CardSnapshot = data;
-            cardName.text = data.CardName;
-            cardId.text =  data.InstanceId.ToString();
-            attack.text = data.Attack.ToString();
-            health.text = data.Health.ToString();
+            cardName.text = data.IsHidden ? string.Empty : data.CardName;
+            cardId.text = data.IsHidden ? string.Empty : data.InstanceId.ToString();
+            attack.text = data.IsHidden ? string.Empty : data.Attack.ToString();
+            health.text = data.IsHidden ? string.Empty : data.Health.ToString();
            // baseHealth.text = data.BaseHealth.ToString();
         }
 

@@ -71,6 +71,8 @@ namespace TCG.View
 
                 Vector3 targetLocalRot = new Vector3(0, normalizedPos * rotationAngle, 0);
 
+                if (cardView.CardSnapshot.IsHidden)
+                    targetLocalRot.z = 180f;
                 _cardPosRots[cardView] = new PosRot(targetLocalPos, Quaternion.Euler(targetLocalRot));
             }
         }

@@ -1,4 +1,4 @@
-﻿using TCG.Model.Cards;
+using TCG.Model.Cards;
 using TCG.Model.Core;
 using TCG.Model.Enums;
 
@@ -7,7 +7,6 @@ namespace TCG.Model.Events
     public abstract class MatchEvent
     {
         public int GroupId { get; set; }
-        public int IntroducedCardId = 0;
     }
     
     public class AttackedCardEvent :MatchEvent
@@ -75,13 +74,15 @@ namespace TCG.Model.Events
     {
         public int DestroyerId { get; private set; }
         public int DestroyedCardId { get; private set; }
+        public Position FormerPosition { get; }
         
         public DestroyCause DestroyCause { get; private set; }
 
-        public DestroyedEvent(int destroyerId, int destroyedCardId, DestroyCause destroyCause, int groupId)
+        public DestroyedEvent(int destroyerId, int destroyedCardId, Position formerPosition, DestroyCause destroyCause, int groupId)
         {
             DestroyerId = destroyerId;
             DestroyedCardId = destroyedCardId;
+            FormerPosition = formerPosition;
             DestroyCause = destroyCause;
             GroupId = groupId;
         }
@@ -97,7 +98,6 @@ namespace TCG.Model.Events
             CardId = cardId;
             SideIndex = sideIndex;
             GroupId = groupId;
-            IntroducedCardId = cardId;
         }
     }
 
@@ -111,7 +111,6 @@ namespace TCG.Model.Events
             CardId = cardId;
             SideIndex = sideIndex;
             GroupId = groupId;
-            IntroducedCardId = cardId;
         }
     }
 
@@ -126,7 +125,6 @@ namespace TCG.Model.Events
             DrawnCardId = drawnCardId;
             DrawingSideIndex = drawingSideIndex;
             GroupId = groupId;
-            IntroducedCardId = drawnCardId;
         }
     }
 
@@ -159,7 +157,6 @@ namespace TCG.Model.Events
             SummoningSideIndex = summoningSideIndex;
             SummonTargetPosition = summonTargetPosition;
             GroupId = groupId;
-            IntroducedCardId = summonedCardId;
             Direction = direction;
         }
     }
@@ -187,7 +184,6 @@ namespace TCG.Model.Events
             SummonedCardId = summonedCardId;
             SummonedPosition = summonedPosition;
             GroupId = groupId;
-            IntroducedCardId = summonedCardId;
         }
     }
 

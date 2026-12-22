@@ -62,33 +62,25 @@ namespace TCG.Model.Core
             _effects.RemoveAll(effect => effect.ShouldTerminate(this));
         }
 
-        private string _pendingStringInputRequest;
         private InputRequest _pendingInputRequest;
+        private PlayerMove _pendingMove;
 
         public void RequestInput(InputRequest inputRequest)
         {
             if (_pendingInputRequest != null)
-            {
-                Debug.Log($"Requesting input request: {inputRequest.DisplayMessage} but pending input request: {_pendingInputRequest.DisplayMessage} is not resolved" );
-            }
+                throw new InvalidOperationException("An input request is already pending.");
             _pendingInputRequest = inputRequest;
         }
 
-        // we get the move out of input right away
-        // but might change it if input with no moves will be needed for very spesific effects in future
-        //public PlayerInput PendingInput { get; private set; }
-        
-        private PlayerMove _pendingMove;
-
-        public void ReceiveInput(PlayerInput input)
+        public void ReceiveInput(InputRequest request, int optionIndex)
         {
-            if (_pendingInputRequest is null)
-                throw new InvalidOperationException("No input is requested.");
+            if (!ReferenceEquals(request, _pendingInputRequest) || request?.Type != InputRequestType.SelectMove)
+                throw new InvalidOperationException("The input request is no longer pending.");
 
-            if (input.OptionIndex < 0 || input.OptionIndex >= _pendingInputRequest.LegalMoves.Count)
-                throw new ArgumentOutOfRangeException(nameof(input.OptionIndex));
+            if (optionIndex < 0 || optionIndex >= request.LegalMoves.Count)
+                throw new ArgumentOutOfRangeException(nameof(optionIndex));
 
-            _pendingMove = _pendingInputRequest.LegalMoves[input.OptionIndex];
+            _pendingMove = request.LegalMoves[optionIndex];
             _pendingInputRequest = null;
         }
 
@@ -151,7 +143,7 @@ namespace TCG.Model.Core
             }
             if (_matchOver)
             {
-                _pendingInputRequest = new InputRequest { Type = InputRequestType.GameOver };
+                _pendingInputRequest = InputRequest.GameOver;
                 foreach (var matchEndedEvent in _matchEndedEvents)
                 {
                     VisibleEventQueue.Enqueue(matchEndedEvent);
@@ -218,7 +210,7 @@ namespace TCG.Model.Core
         }
                 
         // for test only
-        public string GetStringState()
+        public string GetStringState(int viewerSideIndex)
         {
             string state = "=== CURRENT GAME STATE ===\n";
 
@@ -226,21 +218,15 @@ namespace TCG.Model.Core
             {
                 Side side = _sides[i];
 
-                // Grab all the Card IDs currently in the hand
-                string handCards = string.Join(", ", side.Hand.Select(c => c.StaticCard.CardId));
-                if (string.IsNullOrEmpty(handCards)) handCards = "Empty";
+                string handCards = i == viewerSideIndex
+                    ? string.Join(", ", side.Hand.Select(c => c.StaticCard.CardId))
+                    : "Hidden";
 
                 state += $"[Player {i + 1}] {(i == ActiveSideIndex ? "(ACTIVE)" : "")}\n";
                 state += $"Life Points: {side.LifePoints} \n";
                 state += $"Deck: {side.Deck.Count} cards\n";
                 state += $"Hand ({side.Hand.Count}): {handCards}\n";
-                state += $"Graveyard: {side.Graveyard.Count}\n";
-                state += $"Field:\n{side.Field.Lanes[0].FrontCard?.StaticCard.CardId ?? "empty"}" +
-                         $" {side.Field.Lanes[1].FrontCard?.StaticCard.CardId ?? "empty"}" +
-                         $" {side.Field.Lanes[2].FrontCard?.StaticCard.CardId ?? "empty"}\n" +
-                         $"{side.Field.Lanes[0].BackCard?.StaticCard.CardId ?? "empty"}" +
-                         $" {side.Field.Lanes[1].BackCard?.StaticCard.CardId ?? "empty"}" +
-                         $" {side.Field.Lanes[2].BackCard?.StaticCard.CardId ?? "empty"}\n\n";
+                state += $"Graveyard: {side.Graveyard.Count}\n\n";
             }
 
             state += "==========================";

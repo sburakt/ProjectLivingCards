@@ -1,12 +1,12 @@
-﻿using System;
+using System;
 using System.Collections;
 using DG.Tweening;
-using TCG.Model.Events;
+using TCG.View.Events;
 using UnityEngine;
 
 namespace TCG.View.Animations
 {
-    public class SimpleSummonAnimation : MonoBehaviour, IAnimation<SimpleSummonedEvent>
+    public class SimpleSummonAnimation : MonoBehaviour, IAnimation<SummonPlacement>
     {
         [Header("Summon Animation")] 
         [SerializeField] public float summonDuration = 0.5f;
@@ -17,24 +17,25 @@ namespace TCG.View.Animations
         [SerializeField] private CardViewRegistry cardViewRegistry;
         [SerializeField] private BoardView boardManager;
 
-        public void Play(SimpleSummonedEvent simpleSummonedEvent, Action onComplete)
+        public void Play(SummonPlacement simpleSummonedEvent, Action onComplete)
         {
             StartCoroutine(PlaySimpleSummon(simpleSummonedEvent, onComplete));
             
         }
 
-        private IEnumerator PlaySimpleSummon(SimpleSummonedEvent summonEvent, Action onComplete)
+        private IEnumerator PlaySimpleSummon(SummonPlacement summonEvent, Action onComplete)
         {
-            FieldDisplay summonedField = boardManager.sideViews[summonEvent.SummonedPosition.SideIndex].fieldDisplay;
-            HandView handView = boardManager.sideViews[summonEvent.SummonedPosition.SideIndex].handView;
-            CellView summonedCell = summonedField.GetCell(summonEvent.SummonedPosition);
-            CardView summonedCard = cardViewRegistry.GetCard(summonEvent.SummonedCardId);
+            FieldDisplay summonedField = boardManager.sideViews[summonEvent.Destination.SideIndex].fieldDisplay;
+            HandView handView = boardManager.sideViews[summonEvent.Destination.SideIndex].handView;
+            CellView summonedCell = summonedField.GetCell(summonEvent.Destination);
+            CardView summonedCard = cardViewRegistry.GetCard(summonEvent.Card.InstanceId);
             summonedCard.MoveTo(summonedCell);
             handView.FanOut();
             yield return DOTween.Sequence()
                 .Join(summonedCard.transform.DOLocalMove(Vector3.zero, summonDuration))
                 .Join(summonedCard.transform.DOLocalRotateQuaternion(Quaternion.identity, turnCardDuration))
                 .WaitForCompletion();
+            summonedCard.SetData(summonEvent.Card);
             onComplete?.Invoke();
         }
     }

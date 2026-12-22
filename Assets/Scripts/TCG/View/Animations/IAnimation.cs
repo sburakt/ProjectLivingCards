@@ -1,11 +1,9 @@
-﻿using System;
-using TCG.Model.Events;
-using TCG.View.Events;
+using System;
 
 namespace TCG.View.Animations
 {
-    public interface IAnimation<in TEvent> where TEvent : MatchEvent
+    public interface IAnimation<in TPayload>
     {
-        void Play(TEvent matchEvent, Action onComplete);
+        void Play(TPayload payload, Action onComplete);
     }
 }
