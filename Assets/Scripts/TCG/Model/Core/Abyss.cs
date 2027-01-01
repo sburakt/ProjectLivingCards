@@ -1,5 +1,4 @@
-﻿using TCG.Model.Cards;
-using UnityEngine;
+using TCG.Model.Cards;
 
 namespace TCG.Model.Core
 {
@@ -55,7 +54,7 @@ namespace TCG.Model.Core
             if (Card == null)
                 Card = card;
             else
-                Debug.LogWarning("A Card is Possibly Destroyed");
+                throw new System.InvalidOperationException("Cannot overwrite an occupied cell.");
         }
     }
     

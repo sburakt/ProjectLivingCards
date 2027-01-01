@@ -1,4 +1,4 @@
-﻿using TCG.Model.Events;
+using TCG.Model.Events;
 using TCG.Model.Core;
 using TCG.Model.Enums;
 
@@ -6,7 +6,9 @@ namespace TCG.Model.Effects
 {
     public interface IReactiveEffect
     {
-        public void React(Match match, MatchEvent e);
+        // Eligibility is evaluated after the entire root action has completed.
+        bool CanTrigger(Match match, MatchEvent e);
+        void React(Match match, MatchEvent e);
     }
 
     public interface IBuff

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using TCG.Model.Events;
 using TCG.Presenter;
 using TCG.View.Animations.BattleAnimations;
@@ -33,7 +33,8 @@ namespace TCG.View.Animations
                     destroyAnimation.Play(e, onComplete);
                     return true;
                 case DrawnEvent e:
-                    //drawAnimation.Play(e, onComplete);
+                    drawAnimation.Play(new TCG.View.Events.DrawEvent(e.DrawingSideIndex,
+                        new[] { eventSnapshot.CardSnapshot }), onComplete);
                     return true;
                 case AttackedCardEvent e:
                     attackCardAnimation.Play(e, onComplete);

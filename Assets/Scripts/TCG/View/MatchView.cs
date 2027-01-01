@@ -9,7 +9,7 @@ using UnityEngine.UI;
 
 namespace TCG.View
 {
-    public class MatchView : MonoBehaviour, IPlayerInputController
+    public class MatchView : MonoBehaviour, IPlayerInputController, IMatchOutput
     {
         [FormerlySerializedAs("_text")] [SerializeField] private Text text;
         [FormerlySerializedAs("_StateText")] [SerializeField] private Text stateText;

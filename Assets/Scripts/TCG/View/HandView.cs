@@ -47,7 +47,6 @@ namespace TCG.View
 
             float currentWidth = Mathf.Min(maxHandWidth, (cardCount - 1) * cardSpacing);
 
-            (Vector3, Quaternion) targetPosRot = (transform.position, Quaternion.identity);
 
             for (int i = 0; i < cardCount; i++)
             {

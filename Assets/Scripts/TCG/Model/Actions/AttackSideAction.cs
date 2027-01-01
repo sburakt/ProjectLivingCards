@@ -1,4 +1,4 @@
-﻿using TCG.Model.Cards;
+using TCG.Model.Cards;
 using TCG.Model.Core;
 using TCG.Model.Enums;
 using TCG.Model.Events;
@@ -10,16 +10,14 @@ namespace TCG.Model.Actions
         private readonly int _attackerCardID;
         private readonly int _defenderSideIndex;
 
-        public AttackSideAction( int attackerCardID ,int defenderSideIndex, int groupId)
+        public AttackSideAction( int attackerCardID ,int defenderSideIndex)
         {
             _attackerCardID = attackerCardID;
             _defenderSideIndex = defenderSideIndex;
-            GroupId = groupId;
         }
 
         public override void Execute(Match match)
         {
-            base.UpdateGroupID(match);
             RuntimeCard attackerCard = match.FindRuntimeCardById(_attackerCardID);
             Side defenderSide = match.Sides[_defenderSideIndex];
             
@@ -39,19 +37,19 @@ namespace TCG.Model.Actions
             defenderSide.LifePoints -= damage;
 
             if (damage > 0)
-                match.EnqueueEvent(new DamagedSideEvent(_attackerCardID, _defenderSideIndex, damage, DamageType.AttackDamage,GroupId));
+                match.EnqueueEvent(new DamagedSideEvent(_attackerCardID, _defenderSideIndex, damage, DamageType.AttackDamage, System.Math.Max(0, defenderSide.LifePoints)));
                 
 
             // check for game over condition
             if (defenderSide.LifePoints <= 0)
             {
                 defenderSide.LifePoints = 0;
-                MatchEndedEvent matchEndedEvent = new MatchEndedEvent(_defenderSideIndex ^ 1, Match.MATCH_END_GROUP_ID);
+                MatchEndedEvent matchEndedEvent = new MatchEndedEvent(_defenderSideIndex ^ 1);
                 //match.EnqueueEvent(matchEndedEvent);
                 match.EndMatch(matchEndedEvent);
             }
             // event
-            match.EnqueueEvent(new AttackedSideEvent(_attackerCardID,_defenderSideIndex,GroupId));
+            match.EnqueueEvent(new AttackedSideEvent(_attackerCardID,_defenderSideIndex));
         }
     }
 }

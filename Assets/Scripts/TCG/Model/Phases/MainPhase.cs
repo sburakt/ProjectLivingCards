@@ -3,8 +3,6 @@ using TCG.Model.Cards;
 using TCG.Model.Core;
 using TCG.Model.Actions;
 
-using UnityEngine;
-using System.Linq;
 
 namespace TCG.Model.Phases
 {
@@ -15,18 +13,13 @@ namespace TCG.Model.Phases
         private MainPhase() : base()
         { }
     
-        public override void Enter(Match match)
-        {
-            Debug.Log("Main1 Phase Enter");
-        }
-    
         public override void Execute(Match match)
         {
             PlayerMove move = match.ConsumeMove();
             
             if (move == null)
             {
-                match.RequestInput(BuildInputRequest(match));
+                match.RequestInput("Main Phase Input", GetLegalMoves(match));
                 return;
             }
             if (move is PlayCardMove playCardMove)
@@ -42,11 +35,6 @@ namespace TCG.Model.Phases
             //if (move is ActivateEffectMove activateEffectMove) {}
         }
 
-        private InputRequest BuildInputRequest(Match match)
-        {
-            return new InputRequest(match.ActiveSideIndex, "Main Phase Input", GetLegalMoves(match).AsReadOnly());
-        }
-        
         private List<PlayerMove> GetLegalMoves(Match match)
         {
             List<PlayerMove> moves = new List<PlayerMove>();
@@ -57,7 +45,7 @@ namespace TCG.Model.Phases
                 {   
                     Position position = cell.Position;
                     int cardId = card.InstanceId;
-                    CanSummonToPosition(match,cardId, position);
+                    if (!CanSummonToPosition(match, cardId, position)) continue;
                     moves.Add(new PlayCardMove(match.ActiveSideIndex, cardId, position));
                 }
             }
@@ -70,25 +58,17 @@ namespace TCG.Model.Phases
         private bool CanSummonToPosition(Match match, int cardId, Position position)
         {
             // check if the card is still in hand
-            RuntimeCard card = match.ActiveSide.Hand.Find(card => card.InstanceId == cardId);
-            if (card == null)
+            RuntimeCard card = match.FindRuntimeCardById(cardId);
+            if (card == null || card.State != Enums.CardState.InHand || card.Controller != match.ActiveSide)
                 return false;
             // check if the card can be played in the side
             // later some card might be played for the enemy side
             if (position.SideIndex != match.ActiveSideIndex)
                 return false;
-            Lane summonLane = match.Sides[position.SideIndex].Field.Lanes[position.LaneIndex];
-            // if lane is full cannot summon 
-            if(summonLane.IsFull)
-                return false;
-            return true;
+            // Full lanes are legal. The summon pushes and may eject the far card.
+            return position.LaneIndex >= 0 && position.LaneIndex < match.ActiveSide.Field.Lanes.Length;
         }
 
-        public override void Exit(Match match)
-        {
-            Debug.Log("Main Phase Exit");
-        }
-        
         public override TurnPhase GetNextPhase()
         {
             return BattlePhase.Instance;
@@ -96,25 +76,8 @@ namespace TCG.Model.Phases
         
         private void PlayCardFromHand(Match match, int instanceId, Position position)
         {
-            Side activeSide = match.Sides[match.ActiveSideIndex];
-
-            // 1. Validate the card exists in hand
-            RuntimeCard cardToPlay = activeSide.Hand.Find(c => c.InstanceId == instanceId);
-            if (cardToPlay == null)
-            {
-                // Validation failed! 
-                // Send the error to the UI/Console queue
-               
-                //match.RequestStringInput($"Instance ID {instanceId} is not found in your hand. there are {activeSide.Hand.Count}" + $"\n cards in your hand. {string.Join(", ", activeSide.Hand.Select(p => p.InstanceId))}" );
-                
-                // just fizzle instead
-                return;
-            }
-            // 2. Validation passed! Pass the execution down to the mechanic.
-            match.PushAction( new NormalSummonAction(match.ActiveSideIndex, instanceId, position, Match.UNASSIGNED_GROUP_ID));
+            if (CanSummonToPosition(match, instanceId, position))
+                match.PushAction(new NormalSummonAction(match.ActiveSideIndex, instanceId, position));
         }
     }
 }
-
-
-

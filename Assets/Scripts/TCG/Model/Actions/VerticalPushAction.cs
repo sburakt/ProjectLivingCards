@@ -1,4 +1,4 @@
-﻿using TCG.Model.Cards;
+using TCG.Model.Cards;
 using TCG.Model.Core;
 using TCG.Model.Enums;
 using TCG.Model.Events;
@@ -17,18 +17,16 @@ namespace TCG.Model.Actions
         private readonly int _pushedCardId;
         private readonly VerticalPushDirection _direction;
         
-        public VerticalPushAction(int pusherCardId, int pushedCardId, VerticalPushDirection direction, int groupId)
+        public VerticalPushAction(int pusherCardId, int pushedCardId, VerticalPushDirection direction)
         {
             _pusherCardId = pusherCardId;
             _pushedCardId = pushedCardId;
             _direction = direction;
-            GroupId = groupId;
         }
         
         // todo code repeats cascading push part
         public override void Execute(Match match)
         {
-            base.UpdateGroupID(match);
             RuntimeCard pushedCard = match.FindRuntimeCardById(_pushedCardId);
             Position beforePushPosition = pushedCard.Position;
             
@@ -49,20 +47,20 @@ namespace TCG.Model.Actions
                         IsFront = true
                     };
                     // move to new position
-                    MoveCardAction moveCardToFrontAction = new MoveCardAction(_pushedCardId, afterPushPosition, GroupId);
+                    MoveCardAction moveCardToFrontAction = new MoveCardAction(_pushedCardId, afterPushPosition);
                     match.PushAction(moveCardToFrontAction);
                     //check if the front is full
                     Cell afterPushCell = match.GetCell(afterPushPosition);
                     if (afterPushCell.IsFull)
                     {
                         int frontCardId = afterPushCell.Card.InstanceId;
-                        VerticalPushAction cascadedVerticalPushAction = new VerticalPushAction(_pushedCardId, frontCardId, _direction,GroupId);
+                        VerticalPushAction cascadedVerticalPushAction = new VerticalPushAction(_pushedCardId, frontCardId, _direction);
                         match.PushAction(cascadedVerticalPushAction);
                     }
                 }
                 else // if (beforePushPosition.IsFront)
                 {
-                    DestroyCardAction destroyCardByPushAction = new DestroyCardAction(_pusherCardId, _pushedCardId, DestroyCause.Push,GroupId);
+                    DestroyCardAction destroyCardByPushAction = new DestroyCardAction(_pusherCardId, _pushedCardId, DestroyCause.Push);
                     match.PushAction(destroyCardByPushAction);
                 }
                 // note for myself bc i forget: its stack so move + push actually first pushes then removes in the game
@@ -75,7 +73,7 @@ namespace TCG.Model.Actions
                     //so if never played to front they can be saved
                     //gives incentive to play back which is not a good move but idk
                     //i should test the game once finished
-                    DestroyCardAction destroyCardByPushAction = new DestroyCardAction(_pusherCardId, _pushedCardId, DestroyCause.Push,GroupId);
+                    DestroyCardAction destroyCardByPushAction = new DestroyCardAction(_pusherCardId, _pushedCardId, DestroyCause.Push);
                     match.PushAction(destroyCardByPushAction);
                 }
                 else // if (beforePushPosition.IsFront)
@@ -87,21 +85,21 @@ namespace TCG.Model.Actions
                         IsBack = true
                     };
                     // move to new position
-                    MoveCardAction moveCardToFrontAction = new MoveCardAction(_pushedCardId, afterPushPosition, GroupId);
+                    MoveCardAction moveCardToFrontAction = new MoveCardAction(_pushedCardId, afterPushPosition);
                     match.PushAction(moveCardToFrontAction);
                     //check if the front is full
                     Cell afterPushCell = match.GetCell(afterPushPosition);
                     if (afterPushCell.IsFull)
                     {
                         int frontCardId = afterPushCell.Card.InstanceId;
-                        VerticalPushAction cascadedVerticalPushAction = new VerticalPushAction(_pushedCardId, frontCardId, _direction, GroupId);
+                        VerticalPushAction cascadedVerticalPushAction = new VerticalPushAction(_pushedCardId, frontCardId, _direction);
                         match.PushAction(cascadedVerticalPushAction);
                     }
                 }
             }
 
             //Event
-            match.EnqueueEvent(new PushedEvent(_pushedCardId, _pusherCardId, GroupId));
+            match.EnqueueEvent(new PushedEvent(_pushedCardId, _pusherCardId));
         }
         
         

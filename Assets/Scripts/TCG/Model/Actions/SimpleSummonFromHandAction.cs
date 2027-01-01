@@ -1,4 +1,4 @@
-﻿using TCG.Model.Cards;
+using TCG.Model.Cards;
 using TCG.Model.Core;
 using TCG.Model.Enums;
 using TCG.Model.Events;
@@ -10,15 +10,13 @@ namespace TCG.Model.Actions
         private readonly int _cardId;
         private readonly Position _position;
 
-        public SimpleSummonFromHandAction(int cardId, Position position, int groupId)
+        public SimpleSummonFromHandAction(int cardId, Position position)
         {
             _cardId = cardId;
             _position = position;
-            GroupId = groupId;
         }
         public override void Execute(Match match)
         {
-            base.UpdateGroupID(match);
             RuntimeCard card = match.FindRuntimeCardById(_cardId);
             Cell cell = match.GetCell(_position);
 
@@ -34,10 +32,10 @@ namespace TCG.Model.Actions
             cell.SetCard(card);
             card.SetPosition(_position);
 
-            CardEnterFieldAction cardEnterFieldAction = new CardEnterFieldAction(_cardId, _position.SideIndex, GroupId);
+            CardEnterFieldAction cardEnterFieldAction = new CardEnterFieldAction(_cardId, _position.SideIndex);
             match.PushAction(cardEnterFieldAction);
             //event
-            match.EnqueueEvent(new SimpleSummonedEvent(_cardId,_position,GroupId));
+            match.EnqueueEvent(new SimpleSummonedEvent(_cardId,_position));
 
         }
     }

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using DG.Tweening;
 using TCG.Model.Events;
 using TMPro;
@@ -20,7 +20,7 @@ namespace TCG.View.Animations.DamageAnimations
         {
             Debug.Log("Playing damage card animation");
             CardView card = cardViewRegistry.GetCard(damagedCardEvent.DamagedCardId);
-            card.DecreaseHealth(damagedCardEvent.DamageAmount);
+            card.ChangeStat(TCG.Model.Enums.StatType.Health, damagedCardEvent.RemainingHealth);
             TMP_Text damageText = Instantiate(damageTextPrefab, card.transform);
 
             damageText.text = $"-{damagedCardEvent.DamageAmount}";
@@ -57,7 +57,7 @@ namespace TCG.View.Animations.DamageAnimations
 
             sequence.OnComplete(() =>
             {
-                //Destroy(damageText.gameObject);
+                Destroy(damageText.gameObject);
                 onComplete?.Invoke();
             });
         }

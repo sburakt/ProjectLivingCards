@@ -8,7 +8,6 @@ using TCG.Model.Actions;
 
 using System.Linq;
 using TCG.Model.Enums;
-using UnityEngine;
 
 namespace TCG.Model.Core
 {
@@ -16,10 +15,9 @@ namespace TCG.Model.Core
     {
         // match vars
         private int _nextInstanceID = 1;
-        private int _nextGroupID = 1;
-        public const int UNASSIGNED_GROUP_ID = 0;
-        public const int MATCH_END_GROUP_ID = -1;
-        private bool _matchOver = false;
+        private int _nextRequestId = 1;
+        private MatchEndedEvent _outcome;
+        private readonly Dictionary<int, RuntimeCard> _cards = new();
         private readonly Player[] _players = new Player[2];
 
         // side variables
@@ -38,54 +36,45 @@ namespace TCG.Model.Core
 
         // gameplay variables
         private readonly List<Effect> _effects = new List<Effect>();
-        public  IReadOnlyList<Effect> EffectList => _effects;
-        private readonly Stack<MatchAction> _actionStack = new Stack<MatchAction>();
-        private readonly Queue<MatchEvent> _eventQueue = new Queue<MatchEvent>();
-        private readonly Queue<MatchEvent> _reactQueue = new Queue<MatchEvent>();
-        public readonly Queue<MatchEvent> VisibleEventQueue = new Queue<MatchEvent>();
-        private readonly List<MatchEndedEvent> _matchEndedEvents = new List<MatchEndedEvent>();
+        public IReadOnlyList<Effect> EffectList => _effects;
+        private readonly ActionResolver _resolver = new();
 
-        public void PushAction(MatchAction action)
-        {
-            _actionStack.Push(action);
-        }
+        internal void PushAction(MatchAction action) => _resolver.Push(action);
+        internal void EnqueueEvent(MatchEvent fact) => _resolver.Record(fact);
+        internal void AddEffect(Effect effect) => _effects.Add(effect);
 
-        public void EnqueueEvent(MatchEvent mEvent)
-        {
-            _eventQueue.Enqueue(mEvent);
-        }
-        
-        public void AddEffect(Effect effect) => _effects.Add(effect);
-
-        private void RemoveTerminatedEffects()
+        internal void RemoveTerminatedEffects()
         {
             _effects.RemoveAll(effect => effect.ShouldTerminate(this));
         }
 
-        private InputRequest _pendingInputRequest;
+        public InputRequest PendingInput { get; private set; }
         private PlayerMove _pendingMove;
 
-        public void RequestInput(InputRequest inputRequest)
+        internal void RequestInput(string prompt, List<PlayerMove> moves)
         {
-            if (_pendingInputRequest != null)
-                throw new InvalidOperationException("An input request is already pending.");
-            _pendingInputRequest = inputRequest;
+            if (PendingInput != null || _resolver.HasWork || _resolver.IsResolving)
+                throw new InvalidOperationException("Input requires an idle match.");
+            PendingInput = new InputRequest(_nextRequestId++, ActiveSideIndex, prompt, moves.AsReadOnly());
         }
 
-        public void ReceiveInput(InputRequest request, int optionIndex)
+        // The host supplies the side bound to the connection. Only the request ID
+        // and option index come from a remote client. Resolve the move locally.
+        public bool TrySubmit(int side, int requestId, int optionIndex)
         {
-            if (!ReferenceEquals(request, _pendingInputRequest) || request?.Type != InputRequestType.SelectMove)
-                throw new InvalidOperationException("The input request is no longer pending.");
-
-            if (optionIndex < 0 || optionIndex >= request.LegalMoves.Count)
-                throw new ArgumentOutOfRangeException(nameof(optionIndex));
+            var request = PendingInput;
+            if (request == null || request.Type != InputRequestType.SelectMove ||
+                request.SideIndex != side || request.RequestId != requestId ||
+                optionIndex < 0 || optionIndex >= request.LegalMoves.Count)
+                return false;
 
             _pendingMove = request.LegalMoves[optionIndex];
-            _pendingInputRequest = null;
+            PendingInput = null;
+            _resolver.ResetBudget();
+            return true;
         }
 
-
-        public PlayerMove ConsumeMove()
+        internal PlayerMove ConsumeMove()
         {
             PlayerMove temp = _pendingMove;
             _pendingMove = null;
@@ -103,83 +92,36 @@ namespace TCG.Model.Core
 
         public void InitializeMatch()
         {
+            if (_currentPhase != null) throw new InvalidOperationException("Match already initialized.");
             for (int i = 0; i < 2; i++)
             {
                 _sides[i].Deck = CreateRuntimeCards(_players[i].PersistentDeck, _sides[i]);
             }
 
-            // more initializaion code here
-            Debug.Log("Initialized Match");
-            Debug.Log($"deck size is {_sides[0].Deck.Count}");
             ChangePhase(SetupPhase.Instance);
         }
 
-        public InputRequest Resolve()
+        // Returns one complete chain, or null at a decision boundary. Callers can
+        // capture the board here before the next ability changes it.
+        public MatchResolution ResolveNext()
         {
-            // safety check
-            if (_pendingInputRequest is not null)
+            if (_resolver.IsResolving) throw new InvalidOperationException("Recursive resolution.");
+            while (PendingInput == null)
             {
-                Debug.LogWarning("Resolve() called with pending input request — input not yet received.");
-                return _pendingInputRequest;
-            }
-            Tick();
-            return _pendingInputRequest;
-        }
-
-        private void Tick()
-        {
-            if (_actionStack.Count > 0)
-            {
-                _actionStack.Pop().Execute(this);
-                ProcessEvents();
-                return;
-            }
-            if (_reactQueue.Count > 0)
-            {
-                ReactEvents();
-                RemoveTerminatedEffects();
-                ProcessEvents();
-                return;
-            }
-            if (_matchOver)
-            {
-                _pendingInputRequest = InputRequest.GameOver;
-                foreach (var matchEndedEvent in _matchEndedEvents)
+                if (_resolver.HasWork) return _resolver.RunNext(this);
+                if (_outcome != null)
                 {
-                    VisibleEventQueue.Enqueue(matchEndedEvent);
+                    PendingInput = InputRequest.GameOver;
+                    return _resolver.Finish(_outcome);
                 }
-                return;
+                _resolver.CheckBudget(_currentPhase.GetType().Name);
+                _currentPhase.Execute(this);
             }
-            _currentPhase.Execute(this);
+            return null;
         }
-
-        private void ProcessEvents()
-        {
-            while (_eventQueue.Count > 0)
-            {
-                MatchEvent e = _eventQueue.Dequeue();
-                VisibleEventQueue.Enqueue(e);
-                _reactQueue.Enqueue(e);
-            }
-        }
-
-        private void ReactEvents()
-        {
-            while (_reactQueue.Count > 0)
-            {
-                MatchEvent currentEvent = _reactQueue.Dequeue();
-                foreach (Effect effect in _effects)
-                {
-                    if (effect is IReactiveEffect reactive)
-                        reactive.React(this, currentEvent);
-                }
-            }
-        }
-
 
         public void PassTurn()
         {
-            Debug.Log("Passing turn");
             ActiveSideIndex = ActiveSideIndex ^ 1;
             ChangePhase(DrawPhase.Instance);
             _turnCount++;
@@ -234,45 +176,18 @@ namespace TCG.Model.Core
             return state;
         }
 
-        public BoardSnapshot GetSnapshot()
-        {
-            return new BoardSnapshot(this);
-        }
+        internal void EndMatch(MatchEndedEvent result) => _outcome ??= result;
 
-        // might be improved or moved out of match class
+        public RuntimeCard FindRuntimeCardById(int targetId) =>
+            _cards.TryGetValue(targetId, out var card) ? card : null;
 
-        public int ResolveGroupId(int number)
-        {
-            if (number != UNASSIGNED_GROUP_ID)
-                return number;
-            return _nextGroupID++;
-        }
-        
-        public void EndMatch(MatchEndedEvent matchEndedEvent)
-        {
-            if (_matchOver) return;
-            _matchEndedEvents.Add(matchEndedEvent);
-            _matchOver = true;
-        }
-
-        public RuntimeCard FindRuntimeCardById(int targetId, int expectedSideHint = 0)
-        {
-            RuntimeCard fastResult = Sides[expectedSideHint].FindRuntimeCardById(targetId);
-            if (fastResult != null) return fastResult;
-
-            int otherSide = expectedSideHint ^ 1;
-            RuntimeCard slowResult = Sides[otherSide].FindRuntimeCardById(targetId);
-            if (slowResult != null) return slowResult;
-            Debug.LogWarning($"no card with the id {targetId}");
-            return null;
-        }
         private List<RuntimeCard> CreateRuntimeCards(List<PersistentCard> persistentCards, Side side)
         {
             List<RuntimeCard> runtimeCards = new();
             foreach (var persistentCard in persistentCards)
             {
                 RuntimeCard runtimeCard = new RuntimeCard(_nextInstanceID++, persistentCard, side, side);
-                // add any debuff to runtime card here
+                _cards.Add(runtimeCard.InstanceId, runtimeCard);
                 runtimeCards.Add(runtimeCard);
             }
 

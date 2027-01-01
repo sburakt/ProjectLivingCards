@@ -1,4 +1,4 @@
-﻿using TCG.Model.Cards;
+using TCG.Model.Cards;
 using TCG.Model.Core;
 using TCG.Model.Events;
 using TCG.Model.Enums;
@@ -22,24 +22,15 @@ namespace TCG.Model.Effects
             TargetInstanceId = ownerInstanceId;
         }
         
+        public bool CanTrigger(Match match, MatchEvent e) =>
+            e is DestroyedEvent && !ShouldTerminate(match);
+
         public void React(Match match, MatchEvent e)
         {
-            //if (e.Type == MatchEventType.CardDestroyedCard) // old efficent version
-            if (e is DestroyedEvent destroyCardEvent)
-            {
-                RuntimeCard card = match.FindRuntimeCardById(OwnerInstanceId);
-                if (card == null || card.State != CardState.OnBoard)
-                    return; // fizzle safely
-                int oldAttack = card.CalculateStat(match, StatType.Attack);
-                Stack++;
-                int newAttack = card.CalculateStat(match, StatType.Attack);
-                int groupId = match.ResolveGroupId(Match.UNASSIGNED_GROUP_ID);
-                match.EnqueueEvent(new EffectTriggeredEvent(OwnerInstanceId, EffectId, groupId));
-                match.EnqueueEvent(new StatChangedEvent(OwnerInstanceId, StatType.Attack, oldAttack, newAttack, groupId));
-            }
+            if (ShouldTerminate(match)) return;
+            Stack++;
+            match.EnqueueEvent(new EffectTriggeredEvent(OwnerInstanceId, EffectId));
         }
-        
-        
 
         public int ModifyStat(Match match, StatType statType, int currentValue)
         {

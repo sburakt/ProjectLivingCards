@@ -6,7 +6,6 @@ using TCG.Model.Cards;
 using TCG.Model.Core;
 using TCG.Model.Enums;
 using TCG.Model.Events;
-using Unity.VisualScripting;
 
 namespace TCG.Model.Actions
 {
@@ -18,18 +17,16 @@ namespace TCG.Model.Actions
         private readonly DamageType _damageType;
         
         
-        public DamageCardAction(int sourceCardID, int targetCardId, int amount, DamageType damageType, int groupId)
+        public DamageCardAction(int sourceCardID, int targetCardId, int amount, DamageType damageType)
         {
             _sourceCardID = sourceCardID;
             _targetCardId = targetCardId;
             _amount = amount;
             _damageType = damageType;
-            GroupId = groupId;
         }
 
         public override void Execute(Match match)
         {
-            base.UpdateGroupID(match);
             RuntimeCard target = match.FindRuntimeCardById(_targetCardId);
             
             // fizzle check
@@ -43,10 +40,10 @@ namespace TCG.Model.Actions
                 DestroyCause destroyCause = _damageType == DamageType.AttackDamage
                     ? DestroyCause.AttackDamage
                     : DestroyCause.EffectDamage;
-                match.PushAction(new DestroyCardAction(_sourceCardID, _targetCardId, destroyCause, GroupId));
+                match.PushAction(new DestroyCardAction(_sourceCardID, _targetCardId, destroyCause));
             }
 
-            match.EnqueueEvent(new DamagedCardEvent(_sourceCardID, _targetCardId, _amount, _damageType, GroupId));
+            match.EnqueueEvent(new DamagedCardEvent(_sourceCardID, _targetCardId, _amount, _damageType, target.CurrentHealth));
         }
     }
 }

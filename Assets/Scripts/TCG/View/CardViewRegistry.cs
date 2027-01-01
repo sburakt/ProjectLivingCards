@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace TCG.View
@@ -25,9 +25,22 @@ namespace TCG.View
             return newCardView;
         }
 
+        public CardView Reveal(int handId, int cardId)
+        {
+            var card = cards[handId];
+            if (handId != cardId)
+            {
+                cards.Remove(handId);
+                cards.Add(cardId, card);
+            }
+            return card;
+        }
+
         public void Remove(CardView cardView)
         {
-            throw new System.NotImplementedException();
+            cards.Remove(cardView.CardSnapshot.InstanceId);
+            cardView.MoveTo(null);
+            Destroy(cardView.gameObject);
         }
     }
 }

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using TCG.Model.Events;
 using UnityEngine;
 
@@ -11,6 +11,7 @@ namespace TCG.View.Animations.DestroyAnimations
         {
             CardView card = cardViewRegistry.GetCard(destroyedEvent.DestroyedCardId);
 
+            card.MoveTo(null);
             card.gameObject.SetActive(false);
 
             onComplete?.Invoke();

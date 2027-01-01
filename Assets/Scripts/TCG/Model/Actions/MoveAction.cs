@@ -1,4 +1,4 @@
-﻿using TCG.Model.Cards;
+using TCG.Model.Cards;
 using TCG.Model.Core;
 using TCG.Model.Enums;
 using TCG.Model.Events;
@@ -10,16 +10,14 @@ namespace TCG.Model.Actions
         private readonly int _cardId;
         private readonly Position _targetPosition;
 
-        public MoveCardAction(int cardId, Position targetPosition, int groupId)
+        public MoveCardAction(int cardId, Position targetPosition)
         {
             _cardId = cardId;
             _targetPosition = targetPosition;
-            GroupId = groupId;
         }
 
         public override void Execute(Match match)
         {
-            base.UpdateGroupID(match);
             RuntimeCard card = match.FindRuntimeCardById(_cardId);
             // fizzle check card must be on the field for MoveACtion
             if (card.State != CardState.OnBoard) 
@@ -38,7 +36,7 @@ namespace TCG.Model.Actions
             card.SetPosition(_targetPosition);
             
             // Event
-            match.EnqueueEvent(new MovedEvent(_cardId, oldPosition, _targetPosition, GroupId));
+            match.EnqueueEvent(new MovedEvent(_cardId, oldPosition, _targetPosition));
             
         }
     }

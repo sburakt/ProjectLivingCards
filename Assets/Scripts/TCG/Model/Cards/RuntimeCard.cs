@@ -44,7 +44,6 @@ namespace TCG.Model.Cards
             return stat;
         }
         
-        public int CurrentAttack { get; private set; }
         public int CurrentHealth { get; private set; }
         public int CurrentCost { get; private set; }
     
@@ -59,7 +58,6 @@ namespace TCG.Model.Cards
             this.State = state;
             BaseAttack = StaticCard.BaseAttack;
             BaseHealth = StaticCard.BaseHealth;
-            CurrentAttack = BaseAttack;
             CurrentHealth = BaseHealth;        
             CurrentCost = StaticCard.BaseCost;
             CardEffects = new List<Effect>();

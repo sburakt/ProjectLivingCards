@@ -1,4 +1,4 @@
-﻿using TCG.View.Events;
+using TCG.View.Events;
 using TMPro;
 using UnityEngine;
 
@@ -13,7 +13,7 @@ namespace TCG.View.Animations
         public void Play(MatchEndEvent matchEndEvent)
         {
             MatchEndScreen.gameObject.SetActive(true);
-            MatchEndText.text = $"Player {matchEndEvent.WinnerSideIndex} won the match!";
+            MatchEndText.text = matchEndEvent.IsTie ? "Draw!" : $"Player {matchEndEvent.WinnerSideIndex + 1} won the match!";
         }
     }
 }

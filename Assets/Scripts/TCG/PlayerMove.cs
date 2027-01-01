@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using TCG.Model.Core;
-using UnityEngine;
 
 namespace TCG
 {  
@@ -15,7 +14,7 @@ namespace TCG
      public class PlayCardMove : PlayerMove
      {
         public int CardInstanceId { get; }
-        public Position Position;
+        public Position Position { get; }
         public PlayCardMove(int playerIndex, int cardId, Position position)
         {
             PlayerIndex = playerIndex;

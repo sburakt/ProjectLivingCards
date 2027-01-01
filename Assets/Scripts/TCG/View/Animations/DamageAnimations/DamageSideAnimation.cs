@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using TMPro;
 using UnityEngine;
 using DG.Tweening;
@@ -31,7 +31,7 @@ namespace TCG.View.Animations.BattleAnimations
 
             textTransform.localScale = Vector3.zero;
 
-            boardView.sideViews[damagedSideEvent.DamagedSideIndex].DecreaseLP(damagedSideEvent.DamageAmount);
+            boardView.sideViews[damagedSideEvent.DamagedSideIndex].SetLP(damagedSideEvent.RemainingLife);
 
             Sequence sequence = DOTween.Sequence();
 
