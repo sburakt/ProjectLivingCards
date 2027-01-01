@@ -44,49 +44,5 @@ namespace TCG.Model.Core
                     yield return lane.BackCard;
             }
         }
-        
-        //public IEnumerable<Position> GetPositions()
-        //{
-        //    for (int i = 0; i < Field.Lanes.Length; i++)
-        //    {
-        //        if (!Field.Lanes[i].IsFull())
-        //        {
-        //            yield return new Position { SideIndex = SideIndex, LaneIndex = i, IsFront = true };
-        //            yield return new Position { SideIndex = SideIndex, LaneIndex = i, IsFront = false };
-        //        }
-        //    }
-        //}
-        
-        
-        public RuntimeCard FindRuntimeCardById(int instanceId)
-        {
-            // 1 Search the Field
-            for (int i = 0; i < Field.Lanes.Length; i++)
-            {
-                Lane lane = Field.Lanes[i];
-                if (lane.FrontCard != null && lane.FrontCard.InstanceId == instanceId) return lane.FrontCard;
-                if (lane.BackCard != null && lane.BackCard.InstanceId == instanceId) return lane.BackCard;
-            }
-
-            // 2. Search the Hand
-            for (int i = 0; i < Hand.Count; i++)
-            {
-                if (Hand[i].InstanceId == instanceId) return Hand[i];
-            }
-        
-            // 3. Search the Graveyard
-            for (int i = 0; i < Graveyard.Count; i++)
-            {
-                if (Graveyard[i].InstanceId == instanceId) return Graveyard[i];
-            }
-        
-            // 4. Search the Deck
-            for (int i = 0; i < Deck.Count; i++)
-            {
-                if (Deck[i].InstanceId == instanceId) return Deck[i];
-            }
-
-            return null;
-        }
     }
 }

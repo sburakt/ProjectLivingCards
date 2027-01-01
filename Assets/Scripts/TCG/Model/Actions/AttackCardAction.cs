@@ -1,4 +1,4 @@
-﻿using TCG.Model.Cards;
+using TCG.Model.Cards;
 using TCG.Model.Core;
 using TCG.Model.Enums;
 using TCG.Model.Events;
@@ -10,16 +10,14 @@ namespace TCG.Model.Actions
         private readonly int _attackerCardID;
         private readonly int _defenderCardID;
 
-        public AttackCardAction(int attackerCardID, int defenderCardID, int groupId)
+        public AttackCardAction(int attackerCardID, int defenderCardID)
         {
             _attackerCardID = attackerCardID;
             _defenderCardID = defenderCardID;
-            GroupId = groupId;
         }
 
         public override void Execute(Match match)
         {
-            base.UpdateGroupID(match);
             RuntimeCard attackerCard = match.FindRuntimeCardById(_attackerCardID);
             RuntimeCard defenderCard = match.FindRuntimeCardById(_defenderCardID);
             int attackerSideIndex = match.ActiveSideIndex;
@@ -44,8 +42,8 @@ namespace TCG.Model.Actions
           
             
             int amount = attackerCard.CalculateStat(match, StatType.Attack);
-            match.PushAction( new DamageCardAction( _attackerCardID , _defenderCardID, amount, DamageType.AttackDamage, GroupId) );
-            match.EnqueueEvent(new AttackedCardEvent(_attackerCardID, _defenderCardID, GroupId));
+            match.PushAction( new DamageCardAction( _attackerCardID , _defenderCardID, amount, DamageType.AttackDamage) );
+            match.EnqueueEvent(new AttackedCardEvent(_attackerCardID, _defenderCardID));
         }
     }
 }

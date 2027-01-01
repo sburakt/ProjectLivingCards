@@ -1,6 +1,6 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using TCG.Model.Events;
-using UnityEngine;
+
 
 namespace TCG.Presenter
 {

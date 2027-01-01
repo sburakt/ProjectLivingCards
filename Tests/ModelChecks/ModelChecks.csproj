@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Game>../../Assets/Scripts/TCG</Game>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(Game)/Model/**/*.cs" Exclude="$(Game)/Model/Experimental/**/*.cs;$(Game)/Model/Cards/CardData.cs" />
+    <Compile Include="$(Game)/PlayerMove.cs;$(Game)/DisplayData.cs;$(Game)/Presenter/*.cs" />
+    <Compile Include="$(Game)/View/Events/*.cs" Exclude="$(Game)/View/Events/ViewEventHandler.cs" />
+    <None Include="../../Assets/Resources/StaticCards/*.json" Link="Cards/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../Assets/Scenes/CardDebug.unity" Link="CardDebug.unity" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

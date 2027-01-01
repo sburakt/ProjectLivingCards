@@ -1,4 +1,4 @@
-﻿using System.Text.RegularExpressions;
+using System.Text.RegularExpressions;
 using TCG.Model.Cards;
 using TCG.Model.Effects;
 using TCG.Model.Events;
@@ -11,15 +11,13 @@ namespace TCG.Model.Actions
         private readonly int _cardId;
         private readonly int _enteredSideIndex;
         
-        public CardEnterFieldAction(int cardId, int enteredSideIndex, int groupId)
+        public CardEnterFieldAction(int cardId, int enteredSideIndex)
         {
             _cardId = cardId;
             _enteredSideIndex = enteredSideIndex;
-            GroupId = groupId;
         }
         public override void Execute(Match match)
         {
-            base.UpdateGroupID(match);
             RuntimeCard runtimeCard = match.FindRuntimeCardById(_cardId);
 
             foreach (Effect effect in runtimeCard.CardEffects)
@@ -27,7 +25,7 @@ namespace TCG.Model.Actions
                 match.AddEffect(effect);
             }
             // event 
-            match.EnqueueEvent(new EnteredFieldEvent(_cardId, _enteredSideIndex, GroupId));
+            match.EnqueueEvent(new EnteredFieldEvent(_cardId, _enteredSideIndex));
             
         }
     }

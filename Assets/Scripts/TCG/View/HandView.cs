@@ -16,6 +16,7 @@ namespace TCG.View
         [SerializeField] private float fanDuration = 0.35f;
 
         private List<CardView> _cardViews = new List<CardView>();
+        public IReadOnlyList<CardView> Cards => _cardViews;
         private Dictionary<CardView, PosRot> _cardPosRots = new Dictionary<CardView, PosRot>();
 
         public void AddCard(CardView cardView)
@@ -47,7 +48,6 @@ namespace TCG.View
 
             float currentWidth = Mathf.Min(maxHandWidth, (cardCount - 1) * cardSpacing);
 
-            (Vector3, Quaternion) targetPosRot = (transform.position, Quaternion.identity);
 
             for (int i = 0; i < cardCount; i++)
             {
@@ -65,7 +65,7 @@ namespace TCG.View
                 // todo use sorting instead after finalized arc and stuff
                 float targetY = -i * 0.01f;
 
-                float targetZ = -(normalizedPos * normalizedPos) * heightArc;
+                float targetZ = 0.08f - normalizedPos * normalizedPos * Mathf.Min(heightArc, 0.12f);
 
                 Vector3 targetLocalPos = new Vector3(targetX, targetY, targetZ);
 

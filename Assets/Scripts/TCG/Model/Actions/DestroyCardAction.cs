@@ -2,7 +2,6 @@ using TCG.Model.Cards;
 using TCG.Model.Core;
 using TCG.Model.Enums;
 using TCG.Model.Events;
-using UnityEngine;
 
 namespace TCG.Model.Actions
 {
@@ -12,17 +11,15 @@ namespace TCG.Model.Actions
         private readonly int _toBeDestroyedCardId;
         private readonly DestroyCause _destroyCause;
 
-        public DestroyCardAction(int destroyerCardId, int toBeDestroyedCardId, DestroyCause destroyCause, int groupId)
+        public DestroyCardAction(int destroyerCardId, int toBeDestroyedCardId, DestroyCause destroyCause)
         {
             _destroyerCardId = destroyerCardId;
             _toBeDestroyedCardId = toBeDestroyedCardId;
             _destroyCause = destroyCause;
-            GroupId = groupId;
         }
 
         public override void Execute(Match match)
         {
-            base.UpdateGroupID(match);
             RuntimeCard toBeDestroyedCard = match.FindRuntimeCardById(_toBeDestroyedCardId);
             
             // fizzle checks
@@ -36,7 +33,7 @@ namespace TCG.Model.Actions
             toBeDestroyedCard.Owner.Graveyard.Add(toBeDestroyedCard);
            
             
-            match.EnqueueEvent( new DestroyedEvent(_destroyerCardId,_toBeDestroyedCardId, formerPosition, _destroyCause, GroupId));
+            match.EnqueueEvent( new DestroyedEvent(_destroyerCardId,_toBeDestroyedCardId, formerPosition, _destroyCause));
         }
     }
 }

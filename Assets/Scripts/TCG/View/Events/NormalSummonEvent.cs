@@ -21,8 +21,11 @@ namespace TCG.View.Events
         public CardSnapshot Card { get; }
         public Position Destination { get; }
 
-        public SummonPlacement(CardSnapshot card, Position destination)
+        public int HandId { get; }
+
+        public SummonPlacement(CardSnapshot card, Position destination, int handId)
         {
+            HandId = handId;
             Card = card;
             Destination = destination;
         }

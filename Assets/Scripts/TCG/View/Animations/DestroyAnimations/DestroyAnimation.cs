@@ -20,7 +20,7 @@ namespace TCG.View.Animations.DestroyAnimations
                 case DestroyCause.Push:
                     PlayFall(damagedCardEvent.DestroyedCardId, onComplete);
                     break;
-                case DestroyCause.AttackDamage:
+                default:
                     PlayStandardDestroyAnimation(damagedCardEvent, onComplete);
                     break;
             }

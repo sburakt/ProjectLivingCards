@@ -28,7 +28,7 @@ namespace TCG.View.Animations
             FieldDisplay summonedField = boardManager.sideViews[summonEvent.Destination.SideIndex].fieldDisplay;
             HandView handView = boardManager.sideViews[summonEvent.Destination.SideIndex].handView;
             CellView summonedCell = summonedField.GetCell(summonEvent.Destination);
-            CardView summonedCard = cardViewRegistry.GetCard(summonEvent.Card.InstanceId);
+            CardView summonedCard = cardViewRegistry.Reveal(summonEvent.HandId, summonEvent.Card.InstanceId);
             summonedCard.MoveTo(summonedCell);
             handView.FanOut();
             yield return DOTween.Sequence()

@@ -1,6 +1,5 @@
 using TCG.Model.Core;
 
-using UnityEngine;
 
 namespace TCG.Model.Phases
 {
@@ -23,12 +22,10 @@ namespace TCG.Model.Phases
         public override void Enter(Match match)
         {
             match.CurrentPhaseStep = 0;
-            Debug.Log("End Phase Enter");
         }
 
         public override void Execute(Match match)
         {
-            Debug.Log("End Phase Update");
             EndSteps currentBattleStep = (EndSteps)match.CurrentPhaseStep;
             switch (currentBattleStep)
             {
@@ -39,7 +36,6 @@ namespace TCG.Model.Phases
                     break;
 
                 case EndSteps.PostRestore:
-                    Debug.Log("End Phase PostRestore");
                     // events maybe 
                     match.CurrentPhaseStep = (int)EndSteps.Finished;
                     break;
@@ -47,11 +43,6 @@ namespace TCG.Model.Phases
                     match.PassTurn();
                     break;
             }
-        }
-
-        public override void Exit(Match match)
-        {
-            Debug.Log("End Phase Exit");
         }
 
         public override TurnPhase GetNextPhase()
