@@ -12,6 +12,7 @@ namespace TCG.View
         [SerializeField] private TextMeshPro cardId;
         [SerializeField] private TextMeshPro attack;
         [SerializeField] private TextMeshPro health;
+        [SerializeField] private TextMeshPro cost;
        // [SerializeField] private TextMeshPro baseHealth;
         
         public CardSnapshot CardSnapshot;
@@ -35,6 +36,7 @@ namespace TCG.View
             cardId.text = data.IsHidden ? string.Empty : data.InstanceId.ToString();
             attack.text = data.IsHidden ? string.Empty : data.Attack.ToString();
             health.text = data.IsHidden ? string.Empty : data.Health.ToString();
+            cost.text = data.IsHidden ? string.Empty : $"Cost {data.Cost}";
            // baseHealth.text = data.BaseHealth.ToString();
         }
 

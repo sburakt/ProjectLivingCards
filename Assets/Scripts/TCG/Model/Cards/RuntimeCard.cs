@@ -46,6 +46,7 @@ namespace TCG.Model.Cards
         
         public int CurrentAttack { get; private set; }
         public int CurrentHealth { get; private set; }
+        public int CurrentCost { get; private set; }
     
         //functions
 
@@ -60,6 +61,7 @@ namespace TCG.Model.Cards
             BaseHealth = StaticCard.BaseHealth;
             CurrentAttack = BaseAttack;
             CurrentHealth = BaseHealth;        
+            CurrentCost = StaticCard.BaseCost;
             CardEffects = new List<Effect>();
             foreach (string effectId in StaticCard.EffectIDs)
             {

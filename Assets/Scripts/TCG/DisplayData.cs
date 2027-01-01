@@ -12,6 +12,7 @@ namespace TCG
         public string CardName;
         public int Attack;
         public int Health;
+        public int Cost;
         public CardState State;
         public int ControllerSideIndex;
         public bool IsHidden;
@@ -23,6 +24,7 @@ namespace TCG
             CardName = card.StaticCard.CardId;
             Attack = card.CalculateStat(match,StatType.Attack);
             Health = card.CurrentHealth;
+            Cost = card.CurrentCost;
             State = card.State;
             IsHidden = false;
             ControllerSideIndex = card.Controller.SideIndex;

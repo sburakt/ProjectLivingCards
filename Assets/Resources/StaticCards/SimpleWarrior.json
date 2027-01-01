@@ -3,5 +3,6 @@
   "BaseAttack": 1 ,
   "BaseDefense": 1,
   "BaseHealth" : 1,
+  "BaseCost": 1,
   "EffectIDs" : ["ScavengerEffect"]
 }
