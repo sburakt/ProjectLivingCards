@@ -9,6 +9,7 @@ namespace TCG.Model.Cards
         public int BaseAttack;
         public int BaseDefense;
         public int BaseHealth;
+        public int BaseCost;
         public List<string> EffectIDs;
     }
 }

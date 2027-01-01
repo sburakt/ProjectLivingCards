@@ -3,5 +3,6 @@
   "BaseAttack": 4,
   "BaseDefense": 0,
   "BaseHealth": 1,
+  "BaseCost": 2,
   "EffectIDs": []
 }
