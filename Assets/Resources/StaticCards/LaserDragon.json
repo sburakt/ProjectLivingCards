@@ -1,0 +1,8 @@
+{
+  "CardId": "LaserDragon",
+  "BaseAttack": 3,
+  "BaseDefense": 0,
+  "BaseHealth": 4,
+  "BaseCost": 4,
+  "EffectIDs": ["LaserDragonEffect"]
+}

@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using TCG;
+using TCG.Model.Actions;
 using TCG.Model.Cards;
 using TCG.Model.Core;
 using TCG.Model.Effects;
@@ -40,7 +41,7 @@ Check(first != null && players[1].Request == null, "Only the deciding player rec
 var opponent = players[1].Events.OfType<DrawEvent>().Where(d => d.DrawingSideIndex == 0)
     .SelectMany(d => d.Cards).ToList();
 Check(opponent.Count == 5 && opponent.Select(c => c.InstanceId).Distinct().Count() == 5 &&
-    opponent.All(c => c.InstanceId < 0 && c.IsHidden && c.CardName == null && c.Cost == 0), "Hidden draws");
+    opponent.All(c => c.InstanceId < 0 && c.IsHidden && c.CardId == null && c.CardName == null && c.Cost == 0), "Hidden draws");
 Check(!presenter.SubmitInput(1, first.RequestId, 0) && !presenter.SubmitInput(0, first.RequestId, -1)
     && !presenter.SubmitInput(0, first.RequestId, first.LegalMoves.Count), "Reject invalid commands");
 Check(presenter.SubmitInput(0, first.RequestId, Front(first, 8)), "Valid play");
@@ -88,6 +89,71 @@ while ((next = game.ResolveNext()) != null)
 }
 Check(order.SequenceEqual(new[] { 1, 2, 3 }), "Nested trigger order");
 
+void CheckLaser(bool front = false, bool full = true, bool replaceTarget = false)
+{
+    var deck = new Player
+    {
+        PersistentDeck = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "CardDebug.unity"))
+            .Select(line => line.Trim())
+            .Where(line => line.StartsWith("- staticCardId: "))
+            .Select(line => new PersistentCard { staticCardId = line.Split(':')[1].Trim() }).ToList()
+    };
+    var board = new Match(deck, deck);
+    var views = new[] { new Endpoint(), new Endpoint() };
+    var host = new MatchPresenter(board, views, views);
+    host.StartMatch();
+    foreach (var view in views.Select((endpoint, side) => (endpoint, side)))
+    {
+        var opening = view.endpoint.Events.OfType<DrawEvent>().First(d => d.DrawingSideIndex == view.side);
+        Check(opening.Cards.Count(c => c.CardName == "LaserDragon") == 1, "Laser Dragon in opening hand");
+    }
+
+    int Play(string name, bool isFront, int lane = 1)
+    {
+        int id = board.ActiveSide.Hand.First(c => c.StaticCard.CardId == name).InstanceId;
+        var request = board.PendingInput;
+        int index = request.LegalMoves.ToList().FindIndex(move => move is PlayCardMove play &&
+            play.CardInstanceId == id && play.Position.IsFront == isFront && play.Position.LaneIndex == lane);
+        Check(host.SubmitInput(board.ActiveSideIndex, request.RequestId, index), $"Play {name}");
+        return id;
+    }
+
+    int enemyFront = Play("StoneGolem", true);
+    int enemyBack = full ? Play("NimbleScout", false) : 0;
+    int reserve = Play("RecklessBerserker", false, 0);
+    var end = board.PendingInput;
+    Check(host.SubmitInput(0, end.RequestId, end.LegalMoves.ToList().FindIndex(m => m is EndTurnMove)), "Pass");
+    int friendly = Play("NimbleScout", false);
+    if (replaceTarget) board.AddEffect(new ReplaceLaserTarget(enemyBack, reserve));
+    foreach (var view in views) view.Events.Clear();
+    int dragon = Play("LaserDragon", front);
+    var deaths = board.Sides.SelectMany(side => side.Graveyard).Select(c => c.InstanceId).ToHashSet();
+    if (front || !full)
+    {
+        Check(deaths.Count == 0 && views.All(v => v.Events.Count == 1), "Laser requires back placement and full lane");
+        return;
+    }
+
+    int lastTarget = replaceTarget ? reserve : enemyBack;
+    int[] targets = { friendly, enemyFront, lastTarget };
+    Check(deaths.SetEquals(targets) && board.ActiveSide.Field.Lanes[1].BackCard.InstanceId == dragon,
+        "Dragon survives and destroys only current occupants");
+    foreach (var view in views)
+    {
+        Check(view.Events.First() is NormalSummonEvent summon && summon.Move?.CardId == friendly, "Push before laser");
+        var laser = view.Events.OfType<EffectActivateEvent>().Single(effect => effect.CardId == dragon);
+        var facts = laser.SequentialEvents.Select(entry => entry.MatchEvent).ToList();
+        Check(facts.Count == 4 && facts.First() is EffectTriggeredEvent &&
+            facts.OfType<DestroyedEvent>().Where(d => d.DestroyCause == DestroyCause.Effect && d.DestroyerId == dragon)
+                .Select(d => d.DestroyedCardId).SequenceEqual(targets), "One activation followed by three ordered kills");
+    }
+}
+
+CheckLaser();
+CheckLaser(front: true);
+CheckLaser(full: false);
+CheckLaser(replaceTarget: true);
+
 int moves = 0;
 for (int seed = 0; seed < 100; seed++)
 {
@@ -115,7 +181,22 @@ for (int seed = 0; seed < 100; seed++)
     }
     Check(ends == 1, $"Game end, seed {seed}");
 }
-Console.WriteLine($"Passed command, privacy, chain, and damage checks plus 100 games ({moves} moves).");
+Console.WriteLine($"Passed Laser Dragon, command, privacy, chain, and damage checks plus 100 games ({moves} moves).");
+
+sealed class ReplaceLaserTarget : Effect, IReactiveEffect
+{
+    private readonly int _reserve;
+    public ReplaceLaserTarget(int target, int reserve) : base(target) => _reserve = reserve;
+    public override bool ShouldTerminate(Match match) => false;
+    public bool CanTrigger(Match match, MatchEvent e) => e is SimpleSummonedEvent;
+
+    public void React(Match match, MatchEvent e)
+    {
+        var destination = match.FindRuntimeCardById(OwnerInstanceId).Position;
+        match.PushAction(new MoveCardAction(_reserve, destination));
+        match.PushAction(new MoveCardAction(OwnerInstanceId, match.Sides[0].Field.Lanes[2].BackCell.Position));
+    }
+}
 
 sealed class Endpoint : IMatchOutput, IPlayerInputController
 {

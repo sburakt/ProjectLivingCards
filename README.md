@@ -4,6 +4,15 @@ Unity TCG Project
 Open `Assets/Scenes/CardDebug.unity` in Unity 2022.3.62f3 for the local two-player prototype.
 Run `dotnet run --project Tests/ModelChecks` with the .NET 10 SDK for headless model and presenter checks.
 
+## Card illustration files
+
+Use the exact JSON `CardId` as the filename. Import the image as a Default texture.
+For example, `Assets/Resources/CardArt/LaserDragon.png` supplies both the board and hover preview.
+An optional `Assets/Resources/CardArt/Details/LaserDragon.png` overrides the preview only.
+Use one file per ID per folder. The preview falls back to the board texture.
+Missing art leaves the face blank. The Artwork quad in CardObject controls the frame
+size and aspect ratio. It starts square and crops the image evenly around its center.
+
 ## Resolution rules
 
 `Match.ResolveNext()` runs one root and its entire stack of children. It returns an ordered

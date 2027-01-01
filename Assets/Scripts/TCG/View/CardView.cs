@@ -1,19 +1,17 @@
 using TCG.Model.Enums;
 using TMPro;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 namespace TCG.View
 {
     public class CardView : MonoBehaviour
     {
-        [FormerlySerializedAs("cardDisplayPrefab")] [SerializeField] private CardView cardViewPrefab;
+        [SerializeField] private MeshRenderer artwork;
         [SerializeField] private TextMeshPro cardName;
         [SerializeField] private TextMeshPro cardId;
         [SerializeField] private TextMeshPro attack;
         [SerializeField] private TextMeshPro health;
         [SerializeField] private TextMeshPro cost;
-       // [SerializeField] private TextMeshPro baseHealth;
         
         public CardSnapshot CardSnapshot;
         public ICardViewContainer CurrentViewContainer;
@@ -28,16 +26,15 @@ namespace TCG.View
         }
         
 
-        public void SetData(CardSnapshot data)
+        public void SetData(CardSnapshot data, bool detailed = false)
         {
-            
             CardSnapshot = data;
+            CardArtwork.Bind(artwork, data, detailed);
             cardName.text = data.IsHidden ? string.Empty : data.CardName;
             cardId.text = data.IsHidden ? string.Empty : data.InstanceId.ToString();
             attack.text = data.IsHidden ? string.Empty : data.Attack.ToString();
             health.text = data.IsHidden ? string.Empty : data.Health.ToString();
             cost.text = data.IsHidden ? string.Empty : $"Cost {data.Cost}";
-           // baseHealth.text = data.BaseHealth.ToString();
         }
 
         public void ChangeStat(StatType type, int newValue)

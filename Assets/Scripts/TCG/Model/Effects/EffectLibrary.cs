@@ -8,7 +8,8 @@ namespace TCG.Model.Effects
     {
         private static readonly Dictionary<string, Func<int, Effect>> _registry = new()
         {
-            { "ScavengerEffect", ownerInstanceId => new ScavengerEffect(ownerInstanceId) } 
+            { "ScavengerEffect", ownerInstanceId => new ScavengerEffect(ownerInstanceId) },
+            { "LaserDragonEffect", ownerInstanceId => new LaserDragonEffect(ownerInstanceId) }
         };
 
         public static Effect Create(string effectId, int ownerInstanceId)

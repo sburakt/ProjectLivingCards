@@ -323,6 +323,7 @@ MonoBehaviour:
   - staticCardId: StoneGolem
   - staticCardId: NimbleScout
   - staticCardId: SimpleWarrior
+  - staticCardId: LaserDragon
   firstPlayerView: {fileID: 376443830}
   secondPlayerView: {fileID: 4376443830}
 --- !u!4 &2140604331

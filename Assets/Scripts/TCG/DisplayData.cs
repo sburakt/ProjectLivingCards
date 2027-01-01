@@ -9,6 +9,7 @@ namespace TCG
     public class CardSnapshot
     {
         public int InstanceId;
+        public string CardId;
         public string CardName;
         public int Attack;
         public int Health;
@@ -21,7 +22,8 @@ namespace TCG
         public CardSnapshot(RuntimeCard card, Match match)
         {
             InstanceId = card.InstanceId;
-            CardName = card.StaticCard.CardId;
+            CardId = card.StaticCard.CardId;
+            CardName = CardId;
             Attack = card.CalculateStat(match,StatType.Attack);
             Health = card.CurrentHealth;
             Cost = card.CurrentCost;
